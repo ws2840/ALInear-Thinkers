@@ -1,0 +1,301 @@
+﻿indicator,country,countryiso3code,date,value,unit,obs_status,decimal
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2025,27614411,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2024,27194286,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2023,26659922,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2022,26018721,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2021,25685412,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2020,25649248,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2019,25334826,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2018,24963258,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2017,24592588,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2016,24190907,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2015,23815995,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2014,23475686,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2013,23128129,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2012,22733465,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'AU', 'value': 'Australia'}",AUS,2011,22340024,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2025,212812405,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2024,211998573,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2023,211140729,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2022,210306415,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2021,209550294,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2020,208660842,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2019,207455459,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2018,206107261,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2017,204703445,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2016,203218114,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2015,201675532,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2014,200085127,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2013,198478299,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2012,196876111,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'BR', 'value': 'Brazil'}",BRA,2011,195284734,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2025,41651653,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2024,41262329,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2023,40049088,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2022,38950132,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2021,38239864,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2020,38028638,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2019,37618495,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2018,37072620,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2017,36545075,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2016,36110803,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2015,35704498,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2014,35434066,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2013,35080992,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2012,34713395,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CA', 'value': 'Canada'}",CAN,2011,34339221,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2025,1406585000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2024,1408975000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2023,1410710000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2022,1412175000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2021,1412360000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2020,1411100000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2019,1407745000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2018,1402760000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2017,1396215000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2016,1387790000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2015,1379860000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2014,1371860000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2013,1363240000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2012,1354190000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'CN', 'value': 'China'}",CHN,2011,1345035000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2025,83491249,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2024,83516593,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2023,83287273,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2022,83177813,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2021,83196078,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2020,83160871,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2019,83092962,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2018,82905782,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2017,82657002,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2016,82348669,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2015,81686611,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2014,80982500,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2013,80645605,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2012,80425823,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'DE', 'value': 'Germany'}",DEU,2011,80274983,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2025,118365995,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2024,116538258,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2023,114535772,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2022,112618250,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2021,110957008,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2020,109315124,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2019,107553158,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2018,105682094,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2017,103696057,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2016,101644589,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2015,99597342,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2014,97528654,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2013,95333553,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2012,93161001,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'EG', 'value': 'Egypt, Arab Rep.'}",EGY,2011,91093059,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2025,68720337,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2024,68551653,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2023,68372286,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2022,68184457,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2021,67842811,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2020,67601110,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2019,67382061,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2018,67158348,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2017,66918020,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2016,66724104,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2015,66548272,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2014,66312067,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2013,65997932,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2012,65657659,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'FR', 'value': 'France'}",FRA,2011,65340830,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2025,69487000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2024,69281000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2023,68526000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2022,67636000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2021,66978000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2020,66740000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2019,66628000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2018,66287000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2017,65964000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2016,65606000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2015,65087000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2014,64619000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2013,64138000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2012,63711000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'GB', 'value': 'United Kingdom'}",GBR,2011,63258810,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2025,285721236,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2024,283487931,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2023,281190067,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2022,278830529,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2021,276758053,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2020,274814866,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2019,272489381,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2018,269951846,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2017,267346658,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2016,264627418,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2015,261799249,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2014,258877399,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2013,255852467,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2012,252698525,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ID', 'value': 'Indonesia'}",IDN,2011,249470032,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2025,1463865525,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2024,1450935791,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2023,1438069596,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2022,1425423212,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2021,1414203896,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2020,1402617695,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2019,1389030312,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2018,1374659064,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2017,1359657400,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2016,1343944296,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2015,1328024498,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2014,1312277191,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2013,1295829511,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2012,1278674502,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IN', 'value': 'India'}",IND,2011,1261224954,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2025,58915656,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2024,58952704,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2023,58984216,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2022,59013667,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2021,59133173,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2020,59438851,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2019,59729081,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2018,59877221,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2017,60002252,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2016,60115223,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2015,60229605,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2014,60320707,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2013,60311613,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2012,60191247,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'IT', 'value': 'Italy'}",ITA,2011,60026841,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2025,123366734,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2024,123975371,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2023,124516650,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2022,125124989,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2021,125681593,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2020,126261000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2019,126633000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2018,126811000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2017,126972000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2016,127076000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2015,127141000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2014,127276000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2013,127445000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2012,127629000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'JP', 'value': 'Japan'}",JPN,2011,127833000,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2025,57532493,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2024,56432944,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2023,55339003,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2022,54252461,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2021,53219166,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2020,52217334,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2019,51202827,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2018,50207107,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2017,49197766,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2016,48139687,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2015,47088526,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2014,46051440,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2013,44986791,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2012,43888303,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KE', 'value': 'Kenya'}",KEN,2011,42758461,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2025,51684564,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2024,51751065,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2023,51712619,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2022,51672569,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2021,51769539,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2020,51836239,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2019,51764822,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2018,51585058,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2017,51361911,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2016,51217803,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2015,51014947,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2014,50746659,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2013,50428893,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2012,50199853,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'KR', 'value': 'Korea, Rep.'}",KOR,2011,49936638,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2025,131946900,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2024,130861007,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2023,129739759,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2022,128613117,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2021,127648148,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2020,126799054,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2019,125762982,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2018,124573711,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2017,123400057,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2016,122251351,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2015,121072306,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2014,119784261,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2013,118343573,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2012,116818208,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'MX', 'value': 'Mexico'}",MEX,2011,115243504,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2025,237527782,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2024,232679478,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2023,227882945,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2022,223150896,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2021,218529286,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2020,213996181,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2019,209485641,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2018,204938755,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2017,200254579,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2016,195443700,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2015,190671878,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2014,185896915,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2013,181049443,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2012,176200625,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'NG', 'value': 'Nigeria'}",NGA,2011,171379598,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2025,6111175,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2024,6036860,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2023,5917648,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2022,5637022,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2021,5453566,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2020,5685807,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2019,5703569,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2018,5638676,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2017,5612253,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2016,5607283,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2015,5535002,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2014,5469724,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2013,5399162,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2012,5312437,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'SG', 'value': 'Singapore'}",SGP,2011,5183688,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2025,341784857,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2024,340003797,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2023,336755052,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2022,333996304,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2021,332100166,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2020,331578104,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2019,330226227,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2018,328529577,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2017,326608609,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2016,324353340,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2015,321815121,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2014,319257560,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2013,316726282,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2012,314339099,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'US', 'value': 'United States'}",USA,2011,311839461,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2025,101598527,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2024,100987686,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2023,100352192,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2022,99680655,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2021,98935098,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2020,98079191,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2019,97173776,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2018,96237319,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2017,95176977,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2016,94000117,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2015,92823254,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2014,91679578,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2013,90573104,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2012,89510356,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'VN', 'value': 'Viet Nam'}",VNM,2011,88468314,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2025,64747319,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2024,64007187,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2023,63212384,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2022,62378410,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2021,61502603,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2020,60562381,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2019,59587885,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2018,58613001,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2017,57635162,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2016,57259551,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2015,56723537,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2014,55594838,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2013,54678791,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2012,53782567,,,0
+"{'id': 'SP.POP.TOTL', 'value': 'Population, total'}","{'id': 'ZA', 'value': 'South Africa'}",ZAF,2011,52995205,,,0
