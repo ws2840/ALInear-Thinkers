@@ -1,0 +1,88 @@
+---
+title: "dataclean"
+author: "ChengyuSun"
+date: "2026-12-17"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+#install.packages("readxl")
+library(readxl)
+setwd("C:/Users/SUNCHENGYU/Desktop/5205/final project/dataclean")
+age <- data.frame(read.csv("ageStructure_year.csv"))
+gdp <- data.frame(read.csv("GDP_year.csv"))
+population <- data.frame(read.csv("population_year.csv"))
+whr <- data.frame(read_excel("WHR26_Data_Figure_2.1.xlsx"))
+```
+```{r}
+#get all 20 countries data from 19 to 25
+country_list <- unique(age$country)
+whr_20c <- whr[whr$Country.name %in% country_list, ]
+year_list <- c(2019,2020,2021,2022,2023,2024,2025)
+age_19_25 <- age[age$year %in% year_list, ]
+gdp_19_25 <- gdp[gdp$date %in% year_list, ]
+population_19_25 <- population[population$year %in% year_list, ]
+```
+```{r}
+#since whr have no country3code
+iso_map <- c(
+  "Australia"        = "AUS",
+  "Brazil"           = "BRA",
+  "Canada"           = "CAN",
+  "China"            = "CHN",
+  "Egypt, Arab Rep." = "EGY",
+  "France"           = "FRA",
+  "Germany"          = "DEU",
+  "India"            = "IND",
+  "Indonesia"        = "IDN",
+  "Italy"            = "ITA",
+  "Japan"            = "JPN",
+  "Kenya"            = "KEN",
+  "Korea, Rep."      = "KOR",
+  "Mexico"           = "MEX",
+  "Nigeria"          = "NGA",
+  "Singapore"        = "SGP",
+  "South Africa"     = "ZAF",
+  "United Kingdom"   = "GBR",
+  "United States"    = "USA",
+  "Viet Nam"         = "VNM"
+)
+
+whr_20c$countryiso3code <- unname(iso_map[whr_20c$Country.name])
+```
+
+```{r}
+#clean useless col
+gdp_19_25["gdp_value"] <- gdp_19_25["value"]
+whr_20c_u <- whr_20c %>% select(-c("Rank","Country.name","Lower.whisker","Upper.whisker","Life.evaluation..3.year.average.","Explained.by..Log.GDP.per.capita" ))
+age_19_25_u <- age_19_25 %>% select(-c("country"))
+names(gdp_19_25)
+gdp_19_25_u <- gdp_19_25 %>% select(-c("country","indicator","value","unit","obs_status","decimal"))
+#population_19_25 need no cleaning in this step
+population_19_25_u <- population_19_25
+```
+
+```{r}
+#merge
+#install.packages("dplyr")
+library(dplyr)
+
+merge_whr_age <- whr_20c_u %>% 
+  left_join(age_19_25_u, by = c("countryiso3code" = "iso3", "Year" = "year"))
+merge_whr_age_gdp <- merge_whr_age %>% 
+  left_join(gdp_19_25_u, by = c("countryiso3code" = "countryiso3code", "Year" = "date"))
+merge_whr_age_gdp_population <- merge_whr_age_gdp %>% 
+  left_join(population_19_25_u, by = c("countryiso3code" = "country_code", "Year" = "year"))
+```
+
+```{r}
+full_without_AIData_df <- merge_whr_age_gdp_population
+#check na
+sum(is.na(full_without_AIData_df)) == 0
+#done
+```
+
