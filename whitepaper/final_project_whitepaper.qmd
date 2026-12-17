@@ -24,7 +24,12 @@ editor:
 
 ## Introduction
 
+### Proposed Research Questions
+
+
 ## Data Collection and Data Description
+
+### Data Cleaning
 
 ## Statistical Model
 
