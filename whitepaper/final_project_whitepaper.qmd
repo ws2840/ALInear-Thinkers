@@ -1,0 +1,40 @@
+---
+title: "**Project Proposal: What Moves GDP? Modeling Economic Output with Multiple Linear Regression**"
+author: "Chengyu Sun(cs4765), Fengyi Wang(fw2465), Wen Sheng(ws2840)"
+date: today
+format:
+  pdf:
+    documentclass: article
+    fontsize: 11pt
+    geometry: margin=1in
+    toc: true
+    toc-depth: 3
+    toc-title: "Contents"
+    number-sections: false
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+
+engine: knitr
+editor:
+  render-on-save: true
+---
+
+## Introduction
+
+## Data Collection and Data Description
+
+## Statistical Model
+
+## Research Question
+
+## Appendix
+
+### a. Model Selection
+
+### b. Diagnostics and Model Validation
+
+
+
