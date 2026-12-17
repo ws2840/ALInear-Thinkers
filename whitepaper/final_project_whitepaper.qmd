@@ -24,7 +24,20 @@ editor:
 
 ## Introduction
 
+### Proposed Research Questions
+
+1. **Which factors are associated with GDP, and which matter most?** After controlling for population, which of age structure, the WHR well-being factors (social support, healthy life expectancy, freedom, generosity and perceived corruption) and AI adoption are significantly associated with log real GDP, and how do they rank by size of effect? (chengyu)
+
+2. **Do these relationships differ between developed and developing economies?** Is each factor's association with GDP the same in both groups, or is it stronger in one of them? (angel)
+
+3. **Does healthy life expectancy explain GDP beyond age structure?** Healthy life expectancy and the share of older people tend to rise together. Is healthy life expectancy still significantly associated with GDP once age structure is in the model? (wen)
+
+4. Is our model too complicated (AIC/BIC)?
+
+
 ## Data Collection and Data Description
+
+### Data Cleaning
 
 ## Statistical Model
 
@@ -33,7 +46,6 @@ editor:
 ## Appendix
 
 ### a. Model Selection
-
 ### b. Diagnostics and Model Validation
 
 
