@@ -1,0 +1,108 @@
+---
+title: "multi_linear_model"
+author: "ChengyuSun"
+date: "2026-12-18"
+output: 
+  pdf_document:
+    latex_engine: xelatex
+---
+
+```{r}
+library(dplyr)
+setwd("C:/Users/SUNCHENGYU/Desktop/5205/final project/multi_linear_model_selection")
+df_WNAI_data <- read.csv("cleaned_withoutAI.csv")
+#we need to consider the gdt per capital:
+gdp_value <- df_WNAI_data["gdp_usd"]/df_WNAI_data["population"]
+#we don't need Year and countryiso3code
+df_WNAI_data_clean <- df_WNAI_data %>% select(-c("Year","countryiso3code","gdp_usd"))
+#gdp_value is gdp per capital
+df_WNAI_data_clean["gdp_value"] <- gdp_value
+```
+
+```{r}
+# step one, correlation check to prevent overfitting
+#install.packages("tidyr")
+library(tidyr)
+
+# get all feature without target gdp_value
+feature_cols <- setdiff(names(df_WNAI_data_clean), "gdp_value")
+
+# get feature df to check correlation
+feat_df <- df_WNAI_data_clean[, feature_cols]
+
+cor_mat <- cor(feat_df, use = "pairwise.complete.obs")
+# find cor > 0.7 pairs
+# high_cor <- abs(cor_mat) > 0.7 (this one for checking data manually, the following code is better option by AI)
+high_cor <- as.data.frame(as.table(cor_mat)) %>%
+  rename(feature1 = Var1, feature2 = Var2, cor = Freq) %>%
+  filter(feature1 != feature2) %>%
+  mutate(feature1 = as.character(feature1),
+         feature2 = as.character(feature2)) %>%
+  filter(as.character(feature1) < as.character(feature2)) %>%  # 去重
+  filter(abs(cor) > 0.7) %>%
+  arrange(desc(abs(cor)))
+print(high_cor)
+
+# here we see the age_0_14_pct is highly correlated with age_65_plus_pct and Healthy.life.expectancy
+# we will drop age_0_14_pct
+drop_cols <- c("age_0_14_pct")
+df_WNAI_data_corchecked <- df_WNAI_data_clean %>% select(-all_of(drop_cols))
+```
+
+```{r}
+# steo two all model check
+
+model_data <- df_WNAI_data_corchecked %>%
+  select(gdp_value, everything())
+
+feature_cols2 <- setdiff(names(model_data), "gdp_value")
+p <- length(feature_cols2)
+cat("Feature number:", p, " total model count:", 2^p - 1, "\n")
+
+# get all combinations
+all_combos <- unlist(
+  lapply(1:p, function(k) combn(feature_cols2, k, simplify = FALSE)),
+  recursive = FALSE
+)
+
+# fit all lm and get adj R2
+fit_one <- function(vars, data, target = "gdp_value") {
+  f <- as.formula(paste(target, "~", paste(vars, collapse = " + ")))
+  m <- lm(f, data = data)
+  data.frame(
+    n_features = length(vars),
+    adj_r2     = summary(m)$adj.r.squared,
+    AIC        = AIC(m),
+    BIC        = BIC(m),
+    formula    = paste(vars, collapse = " + "),
+    stringsAsFactors = FALSE
+  )
+}
+
+results <- do.call(rbind, lapply(all_combos, fit_one, data = model_data))
+
+# order by adj R2 take top5
+top5_info <- results %>%
+  arrange(desc(adj_r2)) %>%
+  slice_head(n = 5)
+
+print(top5_info)
+
+# get model1 ~ model5
+make_model <- function(which_str, data, target = "gdp_value") {
+  f <- as.formula(paste(target, "~", which_str))
+  lm(f, data = data)
+}
+
+model1 <- make_model(top5_info$formula[1], model_data)
+model2 <- make_model(top5_info$formula[2], model_data)
+model3 <- make_model(top5_info$formula[3], model_data)
+model4 <- make_model(top5_info$formula[4], model_data)
+model5 <- make_model(top5_info$formula[5], model_data)
+```
+
+```{r}
+#optimal model select: model1
+print("model1 has highest adjust_r2, lowest AIC, BIC, it is the best 1")
+```
+
