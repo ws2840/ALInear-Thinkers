@@ -67,13 +67,45 @@ ids <- unique(d$country)
 # ---- models ----
 f_red  <- log_gdppc ~ age65plus_c + I(age65plus_c^2) + age15to64_c
 f_full <- update(f_red, . ~ . + hle_z)
-red <- lm(f_red, d)
-fit <- eval(bquote(lm(.(f_full), data = d)))
+
+# ---- constant variance (notes 5.3, 5.7) ----
+# Levene's test: one-way ANOVA of |e - group median|
+lev <- function(e, g) {
+  g <- factor(g)
+  a <- anova(lm(abs(e - ave(e, g, FUN = median)) ~ g))
+  c(F = a$F[1], df1 = a$Df[1], df2 = a$Df[2], p = a$`Pr(>F)`[1])
+}
+q4 <- function(x) cut(x, quantile(x, 0:4 / 4), include.lowest = TRUE)
+half <- function(x) x > median(x)
+ols   <- lm(f_full, d)
+e_ols <- resid(ols)
+sd_q1564 <- tapply(e_ols, q4(d$age1564), sd)
+lev_ols <- rbind(fitted = lev(e_ols, half(fitted(ols))),
+                 age1564 = lev(e_ols, q4(d$age1564)),
+                 country = lev(e_ols, d$country))
+
+# |e| grows with the 15-64 share: s.hat from |e| on that share and its
+# square, weights w = 1 / s.hat^2
+sd_fun <- lm(abs(e_ols) ~ age15to64_c + I(age15to64_c^2), d)
+d$w <- 1 / predict(sd_fun)^2
+w_ratio <- max(d$w) / min(d$w)
+
+red <- lm(f_red, d, weights = w)
+fit <- eval(bquote(lm(.(f_full), data = d, weights = w)))
 p   <- length(coef(fit))
+e_w <- resid(fit) * sqrt(d$w)
+lev_wls <- rbind(fitted = lev(e_w, half(fitted(fit))),
+                 age1564 = lev(e_w, q4(d$age1564)),
+                 country = lev(e_w, d$country))
+
+# another variance function: |e| on the 15-64 share and the fitted values
+s_alt <- predict(lm(abs(e_ols) ~ age15to64_c + fitted(ols), d))
+s_alt_b <- coef(summary(lm(f_full, transform(d, wt = 1 / s_alt^2),
+                           weights = wt)))["hle_z", ]
 
 mse <- function(m) deviance(m) / df.residual(m)
 
-# leave-one-country-out MSPR
+# leave-one-country-out MSPR (weighted squared prediction errors)
 loco <- function(f, data = d) {
   sq <- c()
   for (cc in ids) {
@@ -81,7 +113,7 @@ loco <- function(f, data = d) {
     te <- data[data$country == cc, ]
     te$year <- factor(te$Year, levels = levels(data$year))
     y <- model.response(model.frame(f, te))
-    sq <- c(sq, (y - predict(lm(f, tr), te))^2)
+    sq <- c(sq, te$w * (y - predict(lm(f, tr, weights = w), te))^2)
   }
   mean(sq)
 }
@@ -96,14 +128,14 @@ b_h  <- coef(fit)["hle_z"]
 ci_h <- confint(fit)["hle_z", ]
 
 # HLE coefficient alone (multicollinearity)
-m_alone <- lm(log_gdppc ~ hle_z, d)
+m_alone <- lm(log_gdppc ~ hle_z, d, weights = w)
 b_alone <- coef(m_alone)["hle_z"]
 shrink  <- 1 - b_h / b_alone
 
 # ---- multicollinearity ----
 cor_x <- cor(cbind(d$age65, d$age65plus_c^2, d$age1564, d$hle_z,
                    d$log_gdppc))
-ss_hle_first <- anova(lm(update(f_red, . ~ hle_z + .), d))
+ss_hle_first <- anova(lm(update(f_red, . ~ hle_z + .), d, weights = w))
 ss_age_first <- anova(fit)
 vif_of <- function(m) {
   X <- model.matrix(m)[, -1]
@@ -115,7 +147,7 @@ vif_raw <- vif_of(lm(log_gdppc ~ age65 + I(age65^2) + age1564 + hle_z, d))
 r2_hle  <- summary(lm(update(f_red, hle_z ~ .), d))$r.squared
 
 # ---- robustness ----
-fit_nosgp <- lm(f_full, d[d$country != "SGP", ])
+fit_nosgp <- lm(f_full, d[d$country != "SGP", ], weights = w)
 s_nosgp <- coef(summary(fit_nosgp))["hle_z", ]
 
 # bootstrap that resamples whole countries
@@ -124,14 +156,14 @@ B <- 2000
 boot_b <- replicate(B, {
   s  <- sample(ids, replace = TRUE)
   bd <- do.call(rbind, lapply(s, function(cc) d[d$country == cc, ]))
-  coef(lm(f_full, bd))["hle_z"]
+  coef(lm(f_full, bd, weights = w))["hle_z"]
 })
 boot_ci <- quantile(boot_b, c(0.025, 0.975))
 
-# one row per country (country means)
-cm <- aggregate(cbind(log_gdppc, age65plus_c, age15to64_c, hle_z) ~ country,
-                d, mean)
-s_means <- coef(summary(lm(f_full, cm)))["hle_z", ]
+# one row per country (country means), weight 1 / mean(s.hat^2)
+cm <- aggregate(cbind(log_gdppc, age65plus_c, age15to64_c, hle_z,
+                      v = 1 / w) ~ country, d, mean)
+s_means <- coef(summary(lm(f_full, cm, weights = 1 / v)))["hle_z", ]
 
 mspr_red  <- loco(f_red)
 mspr_full <- loco(f_full)
@@ -146,18 +178,19 @@ vertex <- mean(d$age65) -
 
 # degree of the age65+ polynomial: Type I sums of squares
 deg_t1 <- anova(lm(log_gdppc ~ age65plus_c + I(age65plus_c^2) +
-                     I(age65plus_c^3), d))
+                     I(age65plus_c^3), d, weights = w))
 
 # the chosen model without the 15-64 share
 f_no1564  <- log_gdppc ~ age65plus_c + I(age65plus_c^2)
 mspr_no1564 <- loco(f_no1564)
-ft_no1564 <- anova(lm(f_no1564, d), lm(update(f_no1564, . ~ . + hle_z), d))
+ft_no1564 <- anova(lm(f_no1564, d, weights = w),
+                   lm(update(f_no1564, . ~ . + hle_z), d, weights = w))
 
 # year as 6 indicator variables
-ft_year <- anova(fit, lm(update(f_full, . ~ . + year), d))
+ft_year <- anova(fit, lm(update(f_full, . ~ . + year), d, weights = w))
 
-# ---- diagnostics ----
-e_fit <- resid(fit)
+# ---- diagnostics (weighted residuals) ----
+e_fit <- e_w
 # share of the residual sum of squares between countries (SSB / SST)
 between_share <- summary(lm(e_fit ~ country, d))$r.squared
 # countries whose seven residuals all have the same sign
@@ -171,29 +204,6 @@ sgp_65 <- mean(d$age65[d$country == "SGP"])
 rich <- tapply(d$gdppc, d$country, mean) > 30000 & ids != "SGP"
 a65_rich <- range(tapply(d$age65, d$country, mean)[rich])
 
-# Brown-Forsythe: split at the median fitted value
-bf_test <- function(e, yhat) {
-  g <- yhat <= median(yhat)
-  dv <- abs(e - ave(e, g, FUN = median))
-  list(t = t.test(dv[g], dv[!g], var.equal = TRUE),
-       low_wider = mean(dv[g]) > mean(dv[!g]))
-}
-bf <- bf_test(e_fit, fitted(fit))
-bf_nosgp <- bf_test(resid(fit_nosgp), fitted(fit_nosgp))
-
-# weighted least squares (notes 5.7, Example 22): regress |e| on the fitted
-# values for s.hat, then weight by 1 / s.hat^2
-e_abs   <- abs(e_fit)
-d$w     <- 1 / predict(lm(e_abs ~ fitted(fit)))^2
-fit_w <- lm(f_full, d, weights = w)
-red_w <- lm(f_red, d, weights = w)
-ft_w  <- anova(red_w, fit_w)
-F_w   <- ft_w$F[2]
-p_w   <- ft_w$`Pr(>F)`[2]
-b_w   <- coef(fit_w)["hle_z"]
-se_w  <- coef(summary(fit_w))["hle_z", 2]
-bf_w  <- bf_test(resid(fit_w) * sqrt(d$w), fitted(fit_w))
-
 # influence cutoffs (n >= 30)
 cut_h      <- 2 * p / n
 cut_dffits <- 2 * sqrt(p / n)
@@ -204,12 +214,13 @@ fl_dff <- abs(dffits(fit)) > cut_dffits
 fl_ck  <- cooks.distance(fit) > cut_cook
 fl_dfb <- abs(dfbetas(fit)[, "hle_z"]) > cut_dfb
 fl_any <- fl_dff | fl_dfb
-s_noinf <- coef(summary(lm(f_full, d[!fl_any, ])))["hle_z", ]
+s_noinf <- coef(summary(lm(f_full, d[!fl_any, ], weights = w)))["hle_z", ]
 
 drop1 <- do.call(rbind, lapply(ids, function(cc) {
-  m  <- lm(f_full, d[d$country != cc, ])
+  m  <- lm(f_full, d[d$country != cc, ], weights = w)
   ci <- confint(m)["hle_z", ]
   data.frame(country = cc, b = coef(m)["hle_z"], lo = ci[1], hi = ci[2],
+             t = coef(summary(m))["hle_z", 3],
              p = coef(summary(m))["hle_z", 4])
 }))
 
@@ -218,10 +229,10 @@ c25 <- merge(d[d$Year == 2025, ], ai, by = "country")
 f_ai_h <- f_full
 f_ai_a <- update(f_red, . ~ . + ai10)
 f_ai   <- update(f_full, . ~ . + ai10)
-m25_age <- lm(f_red, c25)
-m25_h   <- lm(f_ai_h, c25)
-m25_a   <- lm(f_ai_a, c25)
-fit_ai  <- eval(bquote(lm(.(f_ai), data = c25)))
+m25_age <- lm(f_red, c25, weights = w)
+m25_h   <- lm(f_ai_h, c25, weights = w)
+m25_a   <- lm(f_ai_a, c25, weights = w)
+fit_ai  <- eval(bquote(lm(.(f_ai), data = c25, weights = w)))
 n25  <- nrow(c25)
 p_ai <- length(coef(fit_ai))
 
@@ -235,18 +246,19 @@ t_h25    <- gl(m25_age, m25_h)
 t_h_ai   <- gl(m25_a, fit_ai)
 b_ai     <- coef(fit_ai)["ai10"]
 
-s_ai_nosgp  <- coef(summary(lm(f_ai, c25[c25$country != "SGP", ])))["ai10", ]
+s_ai_nosgp <- coef(summary(lm(f_ai, c25[c25$country != "SGP", ],
+                              weights = w)))["ai10", ]
 cook_ai     <- setNames(cooks.distance(fit_ai), c25$country)
 cut_cook_ai <- qf(0.5, p_ai, n25 - p_ai)
 
 # placebo: 2025 AI shares against GDP in each year 2019-2025
 plc <- do.call(rbind, lapply(2019:2025, function(yr) {
   cy <- merge(d[d$Year == yr, ], ai, by = "country")
-  m  <- lm(f_ai, cy)
+  m  <- lm(f_ai, cy, weights = w)
   ci <- confint(m)["ai10", ]
   data.frame(year = yr, b = coef(m)["ai10"], lo = ci[1], hi = ci[2],
              t = coef(summary(m))["ai10", 3],
-             p = anova(lm(f_ai_h, cy), m)$`Pr(>F)`[2])
+             p = anova(lm(f_ai_h, cy, weights = w), m)$`Pr(>F)`[2])
 }))
 plc19 <- plc[plc$year == 2019, ]
 
@@ -257,49 +269,18 @@ rg  <- merge(rg, pop, by.x = c("ISO3", "Year"),
              by.y = c("country_code", "year"))
 rg$lrpc <- log(rg$GDP_const2015_USD / rg$population)
 
-# high adopters (2025 share above the median) after 2022, with country and
-# year indicators, so each country is compared with itself over time
-ai$hi <- as.integer(ai$ai25 > median(ai$ai25))
-pd <- merge(d, ai[, c("country", "hi")], by = "country")
-pd <- merge(pd, rg[, c("ISO3", "Year", "lrpc")],
+pd <- merge(d, rg[, c("ISO3", "Year", "lrpc")],
             by.x = c("country", "Year"), by.y = c("ISO3", "Year"))
-pd$hi_post <- pd$hi * (pd$Year >= 2023)
-f_did0 <- lrpc ~ factor(country) + factor(Year)
-did0 <- lm(f_did0, pd)
-did1 <- lm(update(f_did0, . ~ . + hi_post), pd)
-ft_did <- anova(did0, did1)
-s_did <- coef(summary(did1))["hi_post", ]
-s_did_cov <- coef(summary(lm(update(f_did0, . ~ . + age65plus_c +
-  I(age65plus_c^2) + age15to64_c + hle_z + hi_post), pd)))["hi_post", ]
-f_nom <- update(f_did0, log_gdppc ~ . + hi_post)
-s_did_nom <- coef(summary(lm(f_nom, pd)))["hi_post", ]
-s_did_nom2 <- coef(summary(lm(f_nom, pd[!pd$country %in% c("NGA", "EGY"),
-                                        ])))["hi_post", ]
-# percent change in dollar and real GDP per capita, 2022-2025
-chg <- function(v, cc) {
-  x <- pd[pd$country == cc & pd$Year %in% c(2022, 2025), v]
-  100 * (exp(diff(x)) - 1)
-}
 
 # HLE with log real GDP per capita as the response
-ft_real <- anova(lm(update(f_red, lrpc ~ .), pd),
-                 lm(update(f_full, lrpc ~ .), pd))
-s_real <- coef(summary(lm(update(f_full, lrpc ~ .), pd)))["hle_z", ]
-s_real_nosgp <- coef(summary(lm(update(f_full, lrpc ~ .),
-                                pd[pd$country != "SGP", ])))["hle_z", ]
-gm <- function(g) tapply(pd$lrpc[pd$hi == g], pd$Year[pd$hi == g], mean)
-gap_hi <- gm(1) - gm(0)
-set.seed(4205)
-did_b <- replicate(B, {
-  s  <- sample(ids, replace = TRUE)
-  bd <- do.call(rbind, lapply(seq_along(s), function(k)
-    cbind(pd[pd$country == s[k], ], cid = k)))
-  coef(lm(lrpc ~ factor(cid) + factor(Year) + hi_post, bd))["hi_post"]
-})
-did_ci <- quantile(did_b, c(0.025, 0.975), na.rm = TRUE)
+f_real <- update(f_full, lrpc ~ .)
+s_real <- coef(summary(lm(f_real, pd, weights = w)))["hle_z", ]
+s_real_nosgp <- coef(summary(lm(f_real, pd[pd$country != "SGP", ],
+                                weights = w)))["hle_z", ]
 
 # leave-one-out over the countries
 loo25 <- function(f) sapply(seq_len(n25), function(i)
-  (c25$log_gdppc[i] - predict(lm(f, c25[-i, ]), c25[i, ]))^2)
+  c25$w[i] * (c25$log_gdppc[i] -
+                predict(lm(f, c25[-i, ], weights = w), c25[i, ]))^2)
 sq_h  <- loo25(f_ai_h)
 sq_ai <- loo25(f_ai)
