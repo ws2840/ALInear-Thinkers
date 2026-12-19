@@ -39,10 +39,6 @@ editor:
 
 ### Data Cleaning
 
-## Statistical Model
-
-### Question 3: Healthy life expectancy, AI adoption, and age structure
-
 ```{r q3-setup, include=FALSE}
 # Q3 results come from R/hle_beyond_age_structure/hle_analysis.R
 library(ggplot2)
@@ -63,43 +59,27 @@ theme_q3 <- theme_minimal(base_size = 9) +
         panel.grid.minor = element_blank())
 ```
 
-For Question 3 we use the 2019–2025 panel of `r Q(length(ids))` countries ($n$ = `r Q(n)`); Egypt and South Korea, which the team's merged file drops because WHR names them differently from the World Bank, are restored.
+Question 3 uses the 2019–2025 panel of `r Q(length(ids))` countries ($n$ = `r Q(n)` country-years).
 
-*Constant variance.* Following the notes, we first fit the model by ordinary least squares and check the error variance with a residual plot and Levene's test. The residuals fan out as the 15–64 share rises (@fig-q3-var-1): their standard deviation is `r Q(paste(f2(sd_q1564), collapse = ", "))` across its quartiles, and Levene's test rejects equal variance across halves of the fitted values (`r Q(pv(lev_ols["fitted", "p"]))`) and quartiles of the 15–64 share (`r Q(pv(lev_ols["age1564", "p"]))`). The variance is not constant, so we use weighted least squares (WLS): $\hat s_i$ comes from regressing $|e_i|$ on the 15–64 share and its square, and $w_i = 1/\hat s_i^2$. After weighting, the spread is even (@fig-q3-var-2) and Levene's test no longer rejects (`r Q(pv(lev_wls["fitted", "p"]))` and `r Q(pv(lev_wls["age1564", "p"]))`). Singapore receives the smallest weight. All Question 3 results are from WLS.
+## Statistical Model
 
-```{r}
-#| label: fig-q3-var
-#| fig-cap: "Question 3: studentized deleted residuals against the 15–64 share."
-#| fig-subcap: ["Unweighted least squares", "Weighted least squares"]
-#| layout-ncol: 2
-#| fig-width: 3
-#| fig-height: 1.8
-vp <- function(r) {
-  ggplot(data.frame(x = q3$d$age1564, r = r), aes(x, r)) +
-    geom_hline(yintercept = 0, colour = INK2, linewidth = 0.3) +
-    geom_point(colour = BLUE, size = 0.8) +
-    labs(x = "Share aged 15-64 (%)", y = "Deleted resid.") + theme_q3
-}
-vp(rstudent(q3$ols))
-vp(rstudent(q3$fit))
-```
+### Question 3: Healthy life expectancy, AI adoption, and age structure
 
-The final model, fitted by WLS, is
+The error variance grows with the 15–64 share, so we fit by weighted least squares (WLS) with weights $w_i = 1/\hat s_i^2$ (Appendix b). For country-years $i = 1, \dots, `r Q(n)`$, the final model is
 
 $$
-\log Y_i = \beta_0 + \beta_1 t_{i1} + \beta_2 t_{i1}^2 + \beta_3 t_{i2} + \beta_4\,\text{HLE}_{i} + \varepsilon_{i},
+\log Y_i = \beta_0 + \beta_1 t_{i1} + \beta_2 t_{i1}^2 + \beta_3 t_{i2} + \beta_4\,\text{HLE}_{i} + \varepsilon_{i}.
 $$
 
-where $i = 1, \dots, `r Q(n)`$ indexes country-years.
-
-- *log Y.* $Y_i$ is GDP per capita (current US dollars). It is logged, as the Box-Cox procedure suggests (Appendix a).
-- *Age structure.* $x_{i1}$ and $x_{i2}$ are the shares aged 65+ and 15–64, in percentage points, and $t_{i1} = x_{i1} - \bar x_1$ (`age65plus_c`) and $t_{i2} = x_{i2} - \bar x_2$ (`age15to64_c`) are the same shares centred at their sample means. The 0–14 share is the baseline because the three shares sum to 100%. The 65+ share enters as a quadratic, so its effect rises and then turns down above about `r Q(round(vertex, 1))`%; the 15–64 share enters linearly.
-- *HLE.* The World Happiness Report's "Explained by: Healthy life expectancy" measure, standardised within each year (`hle_z`) because WHR rescales it in every edition; $\beta_4$ is the change per standard deviation.
-- *No interactions.* The model is additive and has no year effects; Appendix a shows that an HLE $\times$ age65+ interaction and year indicators do not improve it.
+- *log Y.* $Y_i$ = `gdp_usd`$_i$ / `population`$_i$ is GDP per capita, logged as Box-Cox suggests (Appendix a).
+- *Age structure.* $t_{i1} = x_{i1} - \bar x_1$ and $t_{i2} = x_{i2} - \bar x_2$ are the centred shares aged 65+ and 15–64; the 0–14 share is the baseline. The 65+ share enters as a quadratic: predicted log GDP per capita rises with it up to about `r Q(round(vertex, 1))`%, then falls.
+- *HLE.* $\text{HLE}_i = (h_i - \bar h_y)/s_y$, the z-score of healthy life expectancy within year $y$.
+- *No interactions* or year effects (Appendix a).
 
 ```{r}
 #| comment: ""
-print(summary(q3$fit), signif.stars = FALSE)
+out <- capture.output(print(summary(q3$fit), signif.stars = FALSE))
+cat(out[grep("^Coefficients", out):length(out)], sep = "\n")
 ```
 
 ## Research Question
@@ -108,44 +88,29 @@ print(summary(q3$fit), signif.stars = FALSE)
 
 At $\alpha = 0.05$, we compare the final model with the model without HLE by the general linear F-test on the weighted fits:
 $$
-H_0: \beta_4 = 0 \quad \text{vs.} \quad H_a: \beta_4 \neq 0.
+H_0: \beta_4 = 0 \quad \text{vs.} \quad H_a: \beta_4 \neq 0,
 $$
+$$
+F^* = \frac{SSE(R) - SSE(F)}{df_R - df_F} \div \frac{SSE(F)}{df_F}
+= \frac{`r Q(f2(ft$RSS[1]))` - `r Q(f2(ft$RSS[2]))`}{`r Q(ft$Res.Df[1])` - `r Q(ft$Res.Df[2])`} \div \frac{`r Q(f2(ft$RSS[2]))`}{`r Q(ft$Res.Df[2])`}
+= `r Q(f2(F_h))` < F(0.95; 1, `r Q(df.residual(fit))`) = `r Q(f2(qf(0.95, 1, df.residual(fit))))`.
+$$
+**Result.** With `r Q(pv(p_h))`, we fail to reject $H_0$: HLE does not explain GDP per capita beyond age structure.
+
+- **Collinearity.** HLE and the 65+ share rise together (r = `r Q(f2(cor_x[4, 1]))`, @fig-q3-app-1). SSR(HLE) = `r Q(f2(ss_hle_first["hle_z", "Sum Sq"]))` alone, but SSR(HLE | age) = `r Q(f2(ssr_h))`, and $\hat\beta_4$ falls from `r Q(f3(b_alone))` to `r Q(f3(b_h))`.
+- **Robustness.** No check gives a positive, significant $\hat\beta_4$: without Singapore, `r Q(ett(s_nosgp))`; country bootstrap 95% CI (`r Q(f2(boot_ci[1]))`, `r Q(f2(boot_ci[2]))`); `r Q(length(ids))` country means, `r Q(ett(s_means))`; weights from $|e_i|$ on the 15–64 share and the fitted values, `r Q(ett(s_alt_b))`.
+
+**AI extension** (2025 only, $n$ = `r Q(n25)`, same weights). We add $\beta_{\text{AI}}\,\text{AI}_i$ (AI adoption per 10 percentage points) to the final model and test $H_0: \beta_{\text{AI}} = 0$ vs. $H_a: \beta_{\text{AI}} \neq 0$:
 
 ```{r}
 #| comment: ""
-print(q3$ft, signif.stars = FALSE)
+printCoefmat(coef(summary(q3$fit_ai))[c("hle_z", "ai10"), ],
+             signif.stars = FALSE)
 ```
 
-**Result.** $F^*$ = `r Q(f2(F_h))` < $F(0.95; 1, `r Q(df.residual(fit))`)$ = `r Q(f2(qf(0.95, 1, df.residual(fit))))` (`r Q(pv(p_h))`). We fail to reject $H_0$: HLE does not explain GDP per capita beyond age structure.
+Since p = `r Q(f3(coef(summary(fit_ai))["ai10", 4]))` for `ai10`, we fail to reject $H_0$; the same model for 2019 GDP, before generative AI, gives $\hat\beta_{\text{AI}}$ = `r Q(ett(unlist(plc19[c("b", "lo", "t", "p")])))`.
 
-- **Collinearity.** HLE and the 65+ share rise together (r = `r Q(f2(cor_x[4, 1]))`, @fig-q3-pairs).
-  - SSR(HLE) = `r Q(f2(ss_hle_first["hle_z", "Sum Sq"]))`, but SSR(HLE | age) = `r Q(f2(ssr_h))`.
-  - The HLE coefficient falls from `r Q(f3(b_alone))` alone to `r Q(f3(b_h))` with the age terms.
-- **Robustness.** No check gives a positive, significant HLE coefficient.
-  - Without Singapore: `r Q(ett(s_nosgp))`. Without India: `r Q(ett(unlist(drop1[drop1$country == "IND", c("b", "lo", "t", "p")])))`.
-  - Country bootstrap 95% CI: (`r Q(f2(boot_ci[1]))`, `r Q(f2(boot_ci[2]))`). `r Q(length(ids))` country means: `r Q(ett(s_means))`.
-  - Weights from $|e_i|$ on the 15–64 share and the fitted values: `r Q(ett(s_alt_b))`.
-- **Prediction.** HLE raises the weighted leave-one-country-out MSPR from `r Q(f3(mspr_red))` to `r Q(f3(mspr_full))`.
-
-**AI extension** (2025 only, $n$ = `r Q(n25)`, same weights).
-
-- AI given age structure and HLE: `r Q(ett(coef(summary(fit_ai))["ai10", ]))`, $F^*$ = `r Q(f2(t_ai["F"]))`. Not significant.
-- Placebo, the same model for 2019 GDP: `r Q(ett(unlist(plc19[c("b", "lo", "t", "p")])))`.
-- AI raises the leave-one-out MSPR from `r Q(f3(mean(sq_h)))` to `r Q(f3(mean(sq_ai)))`.
-
-**Conclusion.** Neither HLE nor AI adoption explains GDP beyond age structure; what they carry about GDP is already in the age shares. The data are observational, so confounders such as institutions remain possible. The weights are estimated, so the sign of the HLE estimate depends on the variance function; the absence of a positive effect does not.
-
-```{r}
-#| label: fig-q3-pairs
-#| fig-cap: "Question 3: scatterplot matrix of the response and the predictors (one point per country-year)."
-#| fig-width: 6
-#| fig-height: 3.5
-#| out-width: "60%"
-with(q3$d, pairs(cbind("log GDPpc" = log_gdppc, "age65+" = age65,
-                       "age15-64" = age1564, "HLE" = hle_z),
-                 col = BLUE, cex = 0.5, gap = 0.5, cex.labels = 1.3,
-                 las = 1, cex.axis = 0.8))
-```
+**Conclusion.** Age structure explains most of the variation in GDP per capita, and HLE and AI adoption add nothing beyond it. The sign of $\hat\beta_4$ depends on how the weights are estimated, but no choice makes it positive and significant.
 
 ## Appendix
 
@@ -157,7 +122,7 @@ with(q3$d, pairs(cbind("log GDPpc" = log_gdppc, "age65+" = age65,
 
 #### Question 3
 
-We log GDP per capita because the Box-Cox estimate (unweighted fit) $\hat\lambda$ = `r Q(f2(lam))` has a 95% interval that contains zero ($\lambda = 0$ is the log):
+We log GDP per capita because the Box-Cox 95% interval for $\lambda$ (unweighted fit) contains 0, the log:
 
 ```{r}
 #| comment: ""
@@ -165,22 +130,20 @@ with(q3, print(round(c(lambda_hat = lam, lower_95 = lam_ci[1],
                        upper_95 = lam_ci[2]), 2)))
 ```
 
-Year enters as six indicator variables ($c - 1$ for $c = 7$) but adds nothing once HLE is standardised within each year (`r Q(pv(ft_year$"Pr(>F)"[2]))`). For the degree of the age65+ polynomial, the weighted Type I sums of squares show that the squared term is significant (`r Q(pv(deg_t1$"Pr(>F)"[2]))`) and the cubic is not (`r Q(pv(deg_t1$"Pr(>F)"[3]))`). With only `r Q(length(ids))` countries, we keep a term only if it lowers the weighted leave-one-country-out MSPR (@tbl-q3-select); the cubic, a squared 15–64 share, an HLE $\times$ age interaction and year indicators all raise it. BIC agrees; AIC slightly favours the cubic and the interaction but treats the `r Q(n)` rows as independent. We keep the 15–64 share despite the rule because the two shares together describe age structure (dropping it gives MSPR `r Q(f3(mspr_no1564))`, and HLE then has `r Q(pv(ft_no1564$"Pr(>F)"[2]))`). HLE raises MSPR but stays in the model because it is the variable under test.
+Year indicators add nothing once HLE is standardised within year (`r Q(pv(ft_year$"Pr(>F)"[2]))`). The weighted Type I sums of squares keep the squared 65+ term (`r Q(pv(deg_t1$"Pr(>F)"[2]))`) but not a cubic (`r Q(pv(deg_t1$"Pr(>F)"[3]))`). With only `r Q(length(ids))` countries, we keep a term only if it lowers the weighted leave-one-country-out MSPR (@tbl-q3-select); BIC agrees, while AIC treats the `r Q(n)` rows as independent. We keep the 15–64 share because the two shares together describe age structure (dropping it gives MSPR `r Q(f3(mspr_no1564))`), and HLE because it is under test. Centring keeps every VIF below 10 (largest `r Q(f2(max(vif_c)))`).
 
 ```{r}
 #| label: tbl-q3-select
-#| tbl-cap: "Question 3: candidate panel models (WLS; MSPR is weighted, leave-one-country-out)."
+#| tbl-cap: "Question 3: candidate models (WLS; MSPR is weighted, leave-one-country-out)."
 q3_sel <- with(q3, {
   sp <- list(
     "Linear age terms" = log_gdppc ~ age65plus_c + age15to64_c,
     "+ age65+$^2$ (chosen)" = f_red,
     "+ age65+$^2$ + age65+$^3$" = update(f_red, . ~ . + I(age65plus_c^3)),
-    "+ age65+$^2$ + age15–64$^2$" = update(f_red, . ~ . + I(age15to64_c^2)),
     "Chosen + HLE (final)" = f_full,
     "Final + HLE $\\times$ age65+" =
       update(f_full, . ~ . + age65plus_c:hle_z),
-    "Final + year indicators" = update(f_full, . ~ . + year),
-    "Chosen without age15–64" = f_no1564)
+    "Final + year indicators" = update(f_full, . ~ . + year))
   do.call(rbind, lapply(names(sp), function(nm) {
     m <- lm(sp[[nm]], d, weights = w)
     data.frame(Model = nm, AIC = AIC(m), BIC = BIC(m), MSE = mse(m),
@@ -195,29 +158,38 @@ knitr::kable(q3_sel, digits = c(0, 1, 1, 3, 3), align = "lrrrr")
 #### Question 3
 
 ```{r}
-#| label: fig-q3-diag
-#| fig-cap: "Question 3: diagnostics for the final WLS model."
-#| fig-subcap: ["Residuals vs fitted", "Normal Q-Q", "Residuals by country"]
+#| label: fig-q3-app
+#| fig-cap: "Question 3: collinearity and residual diagnostics (studentized deleted residuals)."
+#| fig-subcap: ["HLE vs 65+ share", "OLS, vs 15–64 share", "WLS, vs 15–64 share", "WLS, vs fitted", "WLS, normal Q-Q", "WLS, by country"]
 #| layout-ncol: 3
-#| fig-width: 2.6
-#| fig-height: 1.6
+#| fig-width: 2.4
+#| fig-height: 1.35
 dd <- with(q3, data.frame(fitted = fitted(fit), r = rstudent(fit),
+                          r_ols = rstudent(ols), x = d$age1564,
+                          a65 = d$age65, hle = d$hle_z,
                           country = d$country))
 qq <- qqnorm(dd$r, plot.it = FALSE)
 ord <- names(sort(tapply(dd$r, dd$country, mean)))
-ggplot(dd, aes(fitted, r)) +
-  geom_hline(yintercept = 0, colour = INK2, linewidth = 0.3) +
-  geom_point(colour = BLUE, size = 0.8) +
+h0 <- geom_hline(yintercept = 0, colour = INK2, linewidth = 0.3)
+pt <- geom_point(colour = BLUE, size = 0.6)
+ggplot(dd, aes(a65, hle)) + pt +
+  labs(x = "Share aged 65+ (%)", y = "HLE (z)") + theme_q3
+ggplot(dd, aes(x, r_ols)) + h0 + pt +
+  labs(x = "Share aged 15-64 (%)", y = "Deleted resid.") + theme_q3
+ggplot(dd, aes(x, r)) + h0 + pt +
+  labs(x = "Share aged 15-64 (%)", y = "Deleted resid.") + theme_q3
+ggplot(dd, aes(fitted, r)) + h0 + pt +
   labs(x = "Fitted", y = "Deleted resid.") + theme_q3
 ggplot(data.frame(x = qq$x, y = qq$y), aes(x, y)) +
   geom_abline(intercept = 0, slope = 1, colour = INK2, linewidth = 0.4) +
-  geom_point(colour = BLUE, size = 0.8) +
-  labs(x = "Normal quantile", y = "Deleted resid.") + theme_q3
-ggplot(dd, aes(factor(country, levels = ord), r)) +
-  geom_hline(yintercept = 0, colour = INK2, linewidth = 0.3) +
-  geom_point(colour = BLUE, size = 0.6) +
+  pt + labs(x = "Normal quantile", y = "Deleted resid.") + theme_q3
+ggplot(dd, aes(factor(country, levels = ord), r)) + h0 + pt +
   labs(x = NULL, y = "Deleted resid.") + theme_q3 +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 5))
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 4))
 ```
 
-The weighted residuals show no curve (@fig-q3-diag-1). The Q-Q plot (@fig-q3-diag-2) departs from the line in the tails; Shapiro-Wilk rejects normality (`r Q(pv(sw$p.value))`), a mild departure for $n$ = `r Q(n)`. Independence fails: in `r Q(n_same)` of the `r Q(length(ids))` countries all seven residuals have the same sign (@fig-q3-diag-3), and `r Q(round(100*between_share))`% of the weighted residual sum of squares lies between countries, so the conclusion also rests on the country bootstrap and the country means. We validate by leaving out one country at a time, with squared errors weighted by $w_i$: the final model's MSPR = `r Q(f3(mspr_full))` is about `r Q(f1(mspr_full/mse(fit)))` times its MSE = `r Q(f3(mse(fit)))`, so in-sample fit overstates accuracy for a new country. No point exceeds the Cook's distance cutoff (largest `r Q(f3(max(cooks.distance(fit))))` against `r Q(f2(cut_cook))`). Removing the `r Q(sum(fl_any))` country-years flagged by DFFITS or DFBETAS gives `r Q(ett(s_noinf))`, and leaving out one country at a time gives HLE estimates from `r Q(f3(min(drop1$b)))` to `r Q(f3(max(drop1$b)))`, none positive and significant.
+**i. Diagnostic plots.** Under OLS the residuals fan out as the 15–64 share rises (@fig-q3-app-2), and Levene's test rejects equal variance across fitted-value halves (`r Q(pv(lev_ols["fitted", "p"]))`) and 15–64 quartiles (`r Q(pv(lev_ols["age1564", "p"]))`). We regress $|e_i|$ on the 15–64 share and its square to get $\hat s_i$ and set $w_i = 1/\hat s_i^2$. After weighting, Levene's test no longer rejects (`r Q(pv(lev_wls["fitted", "p"]))`, `r Q(pv(lev_wls["age1564", "p"]))`; @fig-q3-app-3). The weighted residuals show no curve (@fig-q3-app-4). The Q-Q plot departs in the tails (Shapiro-Wilk `r Q(pv(sw$p.value))`; @fig-q3-app-5), a mild departure for $n$ = `r Q(n)`. The errors are not independent: in `r Q(n_same)` of `r Q(length(ids))` countries all seven residuals share a sign (@fig-q3-app-6), so we also rely on the country bootstrap and country means.
+
+**ii. MSPR vs MSE.** Leaving out one country at a time, with squared errors weighted by $w_i$, MSPR = `r Q(f3(mspr_full))` is about `r Q(f1(mspr_full/mse(fit)))` times MSE = `r Q(f3(mse(fit)))`, so in-sample fit overstates accuracy for a new country. AI raises the 2025 leave-one-out MSPR from `r Q(f3(mean(sq_h)))` to `r Q(f3(mean(sq_ai)))`.
+
+**iii. Influential observations.** No Cook's distance exceeds $F(0.5; p, n-p)$ = `r Q(f2(cut_cook))` (largest `r Q(f3(max(cooks.distance(fit))))`). Without the `r Q(sum(fl_any))` country-years flagged by DFFITS or DFBETAS, $\hat\beta_4$ = `r Q(ett(s_noinf))`; leaving out one country at a time gives `r Q(f3(min(drop1$b)))` (`r Q(drop1$country[which.min(drop1$b)])`) to `r Q(f3(max(drop1$b)))` (`r Q(drop1$country[which.max(drop1$b)])`). No remedial measure is needed.
