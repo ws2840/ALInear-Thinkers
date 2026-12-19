@@ -248,10 +248,16 @@ b_ai     <- coef(fit_ai)["ai10"]
 
 s_ai_nosgp <- coef(summary(lm(f_ai, c25[c25$country != "SGP", ],
                               weights = w)))["ai10", ]
+s_ai_age   <- coef(summary(m25_a))["ai10", ]
+s_h25_ai   <- coef(summary(fit_ai))["hle_z", ]
 cook_ai     <- setNames(cooks.distance(fit_ai), c25$country)
+# added-variable plot for AI, given age structure and HLE
+avp <- data.frame(country = c25$country, ey = resid(m25_h),
+                  ex = resid(lm(update(f_ai_h, ai10 ~ .), c25,
+                                weights = w)))
 cut_cook_ai <- qf(0.5, p_ai, n25 - p_ai)
 
-# placebo: 2025 AI shares against GDP in each year 2019-2025
+# 2025 AI shares against GDP in each year 2019-2025 (pre-AI check)
 plc <- do.call(rbind, lapply(2019:2025, function(yr) {
   cy <- merge(d[d$Year == yr, ], ai, by = "country")
   m  <- lm(f_ai, cy, weights = w)
