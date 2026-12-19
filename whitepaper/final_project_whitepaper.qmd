@@ -83,13 +83,18 @@ print(summary(q3$fit), signif.stars = FALSE)
 
 ### Question 3: Healthy life expectancy, AI adoption, and age structure
 
-We test $H_0: \beta_4 = 0$ with the general linear F-test, comparing the final model with the same model without HLE.
+We test $H_0: \beta_4 = 0$ against $H_a: \beta_4 \neq 0$ with the general linear F-test (final model vs. the same model without HLE).
 
-Since $F^*$ = `r Q(f2(F_h))` exceeds $F(0.95; 1, `r Q(df.residual(fit))`)$ = `r Q(f2(qf(0.95, 1, df.residual(fit))))` (`r Q(pv(p_h))`), we reject $H_0$. The rejection, however, rests on very little. HLE and the 65+ share are highly correlated (r = `r Q(f2(cor_x[4, 1]))`), so they carry largely the same information: entered first, HLE accounts for SSR(HLE) = `r Q(f2(ss_hle_first["hle_z", "Sum Sq"]))`; entered after the age terms, it adds only SSR(HLE | age) = `r Q(f2(ssr_h))`, `r Q(round(100*ssr_h/sse_red, 1))`% of SSE(age), and its coefficient falls from `r Q(f3(b_alone))` to `r Q(f3(b_h))`. What remains does not survive the checks in @tbl-q3-checks. Singapore is the richest country in the sample and has the highest HLE, but its population is young (`r Q(round(sgp_65, 1))`% aged 65+), so the age terms predict its GDP per capita `r Q(round(exp(e_ctry["SGP"]), 1))` times too low; HLE closes part of that gap, and without Singapore its estimate turns negative. Two checks that do not treat the `r Q(n)` rows as independent, a bootstrap that resamples whole countries and a regression on the `r Q(length(ids))` country averages, find no effect, and adding HLE worsens the prediction of a country left out of the fit.
+**Result.** $F^*$ = `r Q(f2(F_h))` > $F(0.95; 1, `r Q(df.residual(fit))`)$ = `r Q(f2(qf(0.95, 1, df.residual(fit))))` (`r Q(pv(p_h))`), so we reject $H_0$. The evidence, however, is weak (@tbl-q3-checks):
 
-AI adoption, the share of people using generative AI, is measured only for 2025, so we add it to the model in the 2025 cross-section ($n$ = `r Q(n25)`). Given age structure and HLE, it is significant ($F^*$ = `r Q(f2(t_ai["F"]))`, `r Q(pv(t_ai["p"]))`), and HLE then adds nothing (`r Q(pv(t_h_ai["p"]))`). Three checks in @tbl-q3-checks suggest that the association reflects existing wealth rather than an effect of AI. It disappears without Singapore. The 2025 adoption rates predict GDP in 2019, three years before ChatGPT, as strongly as GDP in 2025. And the `r Q(sum(ai$hi))` countries above the median adoption rate did not pull ahead of the rest in real GDP per capita after 2022, in a model with country and year indicators that compares each country with itself. Neither variable, then, explains GDP beyond age structure; both record how rich a country already is.
+- *Collinearity.* HLE and the 65+ share are correlated (r = `r Q(f2(cor_x[4, 1]))`): SSR(HLE) = `r Q(f2(ss_hle_first["hle_z", "Sum Sq"]))` when HLE enters first, but SSR(HLE | age) = `r Q(f2(ssr_h))` when it enters last.
+- *Influence.* The result depends on Singapore, the country with the highest average income and HLE but a young population; without it the estimate turns negative.
+- *Dependence.* Checks that treat the country, not the country-year, as the unit (country bootstrap, country means) find no effect.
+- *Prediction.* Adding HLE worsens the prediction of a country left out of the fit.
 
-Two limits apply. The data are observational, so neither test rules out confounders such as institutions or trade; the within-country comparison for AI removes only those that stay fixed over time. And replication on unseen data is possible only across countries: on a country left out of the fit, HLE worsens prediction, and AI improves it only as a marker of income.
+**AI extension** (2025 only, $n$ = `r Q(n25)`). AI is significant given age structure and HLE ($F^*$ = `r Q(f2(t_ai["F"]))`, `r Q(pv(t_ai["p"]))`), but it tracks existing wealth: it loses significance without Singapore, predicts 2019 GDP as well as 2025 GDP, and high adopters did not grow faster after 2022.
+
+**Conclusion.** Neither HLE nor AI adoption reliably explains GDP beyond age structure. Because the data are observational, confounders such as institutions cannot be ruled out.
 
 ```{r}
 #| label: tbl-q3-checks
