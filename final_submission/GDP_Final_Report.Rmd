@@ -1,0 +1,674 @@
+---
+title: "What Moves GDP? Modeling Economic Output with Multiple Linear Regression"
+author: "Chengyu Sun (cs4765), Fengyi Wang (fw2465), Wen Sheng (ws2840)"
+abstract: |
+  We use multiple linear regression to study what is associated with GDP per capita in 20 economies (10 developed, 10 developing) from 2019 to 2025, using age structure, population, the five World Happiness Report well-being factors and, for 2025 only, generative-AI adoption. **(1)** In an OLS model of log GDP per capita ($n$ = 126, adjusted $R^2$ = 0.80), low perceived corruption, social support and healthy life expectancy (HLE) have the largest standardised coefficients (0.54, 0.45 and 0.25; all $p$ < 0.001); in the 2025 cross-section, AI adoption is positive but not significant ($p$ = 0.23). **(2)** At the same factor values, developed economies have about 3.5 times the GDP per capita (wild cluster bootstrap $p$ = 0.006). The F-test also finds different slopes for HLE and the 65+ share, but these do not survive resampling whole countries ($p$ = 0.43). **(3)** Age structure explains most of the variation (WLS, adjusted $R^2$ = 0.93); once it is in the model, HLE adds nothing ($F^*$ = 0.72, $p$ = 0.40), and neither does AI adoption in 2025 ($p$ = 0.64). With only 20 countries observed repeatedly, these are associations with limited power, not causal effects.
+output:
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    toc_depth: 3
+    number_sections: false
+fontsize: 10pt
+geometry: margin=0.85in
+header-includes:
+  - \usepackage{float}
+  - \usepackage{booktabs}
+  - \usepackage{subfig}
+  - \usepackage{titlesec}
+  - \titlespacing*{\section}{0pt}{2.4ex plus 0.5ex}{1.2ex}
+  - \titlespacing*{\subsection}{0pt}{1.8ex plus 0.4ex}{0.8ex}
+  - \titlespacing*{\subsubsection}{0pt}{1.4ex plus 0.3ex}{0.6ex}
+  - \usepackage{titling}
+  - \pretitle{\begin{center}\Large\bfseries}
+  - \posttitle{\par\end{center}\vskip 0.3em}
+  - \setlength{\parskip}{0pt}
+  - \setlength{\parindent}{0pt}
+  - \setlength{\intextsep}{12pt plus 3pt minus 2pt}
+  - \setlength{\abovecaptionskip}{6pt}
+  - \makeatletter\g@addto@macro\normalsize{\setlength\abovedisplayskip{8pt plus 2pt}\setlength\belowdisplayskip{8pt plus 2pt}\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{4pt}}\makeatother
+---
+
+<!--
+Final report. Render from this folder:
+  RSTUDIO_PANDOC=/Applications/quarto/bin/tools/aarch64 \
+    Rscript -e 'rmarkdown::render("GDP_Final_Report.Rmd")'
+Data are read from ../data; Q3 results come from final_code/Q3_analysis.R.
+Q2 numbers are typed from final_code/Q2_analysis.R output; its two figures
+are in figures/.
+-->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      comment = "", fig.align = "center", fig.pos = "H")
+library(ggplot2)
+options(width = 90)
+# centre printed output: pad every line so the block sits in the middle of
+# the text width (7pt monospace fits about 133 characters per line)
+centre_pad <- function(x, width = 133) {
+  l <- strsplit(x, "\n", fixed = TRUE)[[1]]
+  pad <- strrep(" ", max(0, (width - max(nchar(l))) %/% 2))
+  paste0(ifelse(nzchar(l), paste0(pad, l), l), collapse = "\n")
+}
+.out_hook <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) .out_hook(centre_pad(x), options))
+
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+f2 <- function(x) formatC(x, format = "f", digits = 2)
+f3 <- function(x) formatC(x, format = "f", digits = 3)
+f4 <- function(x) formatC(x, format = "f", digits = 4)
+pv <- function(p) ifelse(p < 0.001, "p < 0.001", paste0("p = ", f3(p)))
+# minus signs: LaTeX for table cells, Unicode for running text
+mn <- function(s) sub("^-", "$-$", s)
+um <- function(s) sub("^-", "−", s)
+# coefficient row -> "b (t = .., p = ..)"
+ett <- function(s) sprintf("%s (t = %s, %s)", um(f3(s[1])), um(f2(s[3])), pv(s[4]))
+# 3 decimals from the 4-decimal value (as in the source tables)
+s3 <- function(x) f3(round(round(x, 4) + sign(x) * 1e-9, 3))
+
+# ---- Question 1 (OLS; merged file, 18 countries) ----
+q1_raw <- read.csv("../data/cleand_dataframe_withoutai/cleaned_withoutAI.csv")
+q1_raw$gdp_value <- log(q1_raw$gdp_usd / q1_raw$population)
+q1_vars <- function(x) with(x, data.frame(
+  gdp_value, social = Explained.by..Social.support,
+  hle = Explained.by..Healthy.life.expectancy,
+  freedom = Explained.by..Freedom.to.make.life.choices,
+  generosity = Explained.by..Generosity,
+  corruption = Explained.by..Perceptions.of.corruption,
+  dystopia = Dystopia...residual, age0_14 = age_0_14_pct,
+  age15_64 = age_15_64_pct, age65 = age_65_plus_pct, population))
+q1 <- q1_vars(q1_raw)
+cor1 <- cor(q1[-1])
+
+# best subset by adjusted R^2 among the variables left after screening
+best_subset <- function(dat, vars) {
+  best <- NULL
+  for (k in seq_along(vars)) for (v in combn(vars, k, simplify = FALSE)) {
+    m <- lm(reformulate(v, "gdp_value"), dat)
+    if (is.null(best) || summary(m)$adj.r.squared > summary(best)$adj.r.squared)
+      best <- m
+  }
+  best
+}
+keep1 <- setdiff(names(q1), c("gdp_value", "age0_14", "age65"))
+m1 <- best_subset(q1, keep1)
+std1 <- coef(lm(gdp_value ~ ., as.data.frame(scale(q1[c("gdp_value", keep1)]))))
+
+# 2025 cross-section with AI diffusion (H1 and H2 2025, as shares)
+ai_q1 <- read.csv("../data/ai/AI_Diffusion_Q22026_Update.csv")
+iso_q1 <- c(Australia = "AUS", Brazil = "BRA", Canada = "CAN", China = "CHN",
+            France = "FRA", Germany = "DEU", India = "IND", Indonesia = "IDN",
+            Italy = "ITA", Japan = "JPN", Kenya = "KEN", Mexico = "MEX",
+            Nigeria = "NGA", Singapore = "SGP", "South Africa" = "ZAF",
+            "United Kingdom" = "GBR", "United States" = "USA")
+ai_q1 <- data.frame(
+  countryiso3code = unname(iso_q1[ai_q1$Economy]),
+  H1 = as.numeric(sub("%", "", ai_q1$H1.2025.AI.Diffusion)) / 100,
+  H2 = as.numeric(sub("%", "", ai_q1$H2.2025.AI.Diffusion)) / 100)
+q1a_raw <- merge(q1_raw[q1_raw$Year == 2025, ], ai_q1, by = "countryiso3code")
+q1a <- cbind(q1_vars(q1a_raw), q1a_raw[c("H1", "H2")])
+cor2 <- cor(q1a[-1])
+keep2 <- c("social", "hle", "freedom", "generosity", "dystopia", "age15_64", "H1")
+m2 <- best_subset(q1a, keep2)
+std2 <- coef(lm(gdp_value ~ ., as.data.frame(scale(q1a[c("gdp_value", keep2)]))))
+
+# ---- Question 3 (WLS; 20 countries) ----
+q3 <- new.env()
+sys.source("final_code/Q3_analysis.R", envir = q3, chdir = TRUE)
+Q <- function(expr) eval(substitute(expr), q3)
+BLUE <- "#257de0"; INK2 <- "#666666"
+theme_q3 <- theme_minimal(base_size = 9) +
+  theme(axis.text = element_text(colour = INK2),
+        axis.title = element_text(colour = INK2),
+        panel.grid.minor = element_blank())
+```
+
+```{=latex}
+\setlength{\parskip}{0.6em plus 0.1em}
+```
+
+# Introduction
+
+We study which factors are associated with GDP per capita across countries, using multiple linear regression. Our sample covers 20 economies (10 developed and 10 developing, following the IMF classification) from 2019 to 2025. The response is log GDP per capita from the World Bank, and the predictors are age structure, population and the five World Happiness Report (WHR) well-being factors. The new element of this project is generative-AI adoption: the Microsoft AI Economy Institute first measured the share of each country's population using generative AI in 2025, and we test whether this share is linked to GDP per capita once the established factors are held fixed. We fit the models by OLS and weighted least squares, test them with general linear F-tests, and check the results with a country bootstrap and leave-one-country-out prediction error (MSPR).
+
+## Objectives
+
+1. **Which factors matter most?** Holding population fixed, which of age structure, the five WHR factors and AI adoption are significantly associated with log GDP per capita, and how do they rank by standardised coefficient?
+2. **Do the associations differ between developed and developing economies?** Does each factor have the same slope in both groups, or is its association stronger in one group?
+3. **Do healthy life expectancy (HLE) and AI adoption add anything beyond age structure?** HLE rises with the share of people aged 65+, and AI adoption is highest in rich countries, so both may stand in for age structure. Once the age shares are in the model, is either variable still significantly associated with log GDP per capita?
+
+# Data Collection and Data Description
+
+## Data Collection
+
+The unit of observation is a country-year, for 10 developed economies (United States, United Kingdom, Germany, France, Japan, Canada, Italy, Australia, South Korea, Singapore) and 10 developing economies (China, India, Brazil, Mexico, Indonesia, South Africa, Nigeria, Egypt, Vietnam, Kenya), grouped following the International Monetary Fund (2026). The 20 countries span Africa, Asia, Europe, the Americas and Oceania, and a `r round(max(Q(d)$gdppc) / min(Q(d)$gdppc))`-fold range of GDP per capita. Table \ref{tab:vars} lists the variables and their sources.
+
+\begin{table}[H]
+\centering
+\caption{Variables and sources.}\label{tab:vars}
+\footnotesize
+\begin{tabular}{p{80pt}p{268pt}p{88pt}}
+\toprule
+Variable & Description & Source \\
+\midrule
+GDP per capita & Response. GDP in current US dollars divided by population; modeled on the log scale. & World Bank (2026) \\
+Age structure & Percentage of the population aged 0--14, 15--64 and 65+. & World Bank (2026) \\
+WHR factors & How much social support, healthy life expectancy (HLE), freedom to make life choices, generosity and perceptions of corruption add to a country's 0--10 life-evaluation score, plus the Dystopia + residual term; 2019--2025. & World Happiness Report (2026) \\
+AI adoption & Percentage of the population using generative AI, measured for the first and second half of 2025 (H1, H2). & Microsoft AI Economy Institute (2026) \\
+Group & Developed or developing economy. & International Monetary Fund (2026) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+```{r data-summary}
+dd <- Q(d)
+dev <- c("USA", "GBR", "DEU", "FRA", "JPN", "CAN", "ITA", "AUS", "KOR", "SGP")
+dd$dev <- dd$country %in% dev
+ai <- Q(ai)
+ai$dev <- ai$country %in% dev
+rng <- function(x, f = f1, pre = "") sprintf("%s%s (%s%s--%s%s)", pre, f(mean(x)), pre, f(min(x)), pre, f(max(x)))
+k <- function(x) formatC(round(x, -2), format = "d", big.mark = ",")
+row <- function(lab, x, g, ...) sprintf("%s & %s & %s \\\\", lab, rng(x[g], ...), rng(x[!g], ...))
+```
+
+\begin{table}[H]
+\centering
+\caption{Summary statistics by group, shown as mean (minimum--maximum). GDP per capita and the age shares cover 2019--2025 (70 country-years per group); AI adoption is the average of H1 and H2 2025 (10 countries per group).}\label{tab:desc}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+ & Developed & Developing \\
+\midrule
+`r row("GDP per capita (US\\$)", dd$gdppc, dd$dev, f = k, pre = "\\$")`
+`r row("Aged 15--64 (\\%)", dd$age1564, dd$dev)`
+`r row("Aged 65+ (\\%)", dd$age65, dd$dev)`
+`r row("AI adoption, 2025 (\\%)", ai$ai25, ai$dev)`
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:desc} shows the contrasts the three questions build on. On average, GDP per capita in developed economies is about `r f1(mean(dd$gdppc[dd$dev]) / mean(dd$gdppc[!dd$dev]))` times that of developing ones, and the two ranges do not overlap: the poorest developed economy is still more than twice as rich as the richest developing one. The working-age share is the same on average (`r f1(mean(dd$age1564[dd$dev]))`% in both groups), but developed populations are much older: the 65+ share is `r f1(mean(dd$age65[dd$dev]))`% against `r f1(mean(dd$age65[!dd$dev]))`%. Healthy life expectancy rises with this share, which is why Question 3 asks whether HLE only stands in for age structure. AI adoption ranges from `r f1(min(ai$ai25))`% in Kenya to `r f1(max(ai$ai25))`% in Singapore, and it is higher in every developed economy except Japan than in any developing one, so AI adoption and group are closely linked, which limits what the 2025 tests can separate.
+
+## Data Cleaning
+
+We keep 2019--2025, the years with WHR factor data, and join the World Bank, WHR and IMF data by country and year; the merged panel has no missing values. The response is log GDP per capita (`gdp_usd` / `population`), since GDP per capita is strongly right-skewed and Box-Cox supports the log (Appendix a). AI adoption exists only for 2025, so we analyse it on a separate 2025 cross-section with one row per country, and because WHR rescales its factors in every edition, Questions 2 and 3 standardise each factor to a z-score within year.
+
+# Statistical Model
+
+All three models share one response, $\log Y_i$, where $Y_i$ = `gdp_usd`$_i$ / `population`$_i$ is the GDP per capita of country-year $i$; Box-Cox supports the log (Appendix a). The errors $\varepsilon_i$ are assumed independent and normal with mean 0, with constant variance $\sigma^2$ under OLS and variance $\sigma^2/w_i$ under weighted least squares (WLS). Variable choices are explained in Appendix a and assumption checks in Appendix b.
+
+## Question 1: Which factors are associated with GDP, and which matter most?
+
+Many factors could be linked to GDP per capita, and several of them move together, so a model with all of them would make it hard to tell which ones matter. To find the most informative set, we fit ordinary least squares (OLS) on a reduced list of predictors. The candidate predictors are the five WHR factors, Dystopia + residual, the three age shares and population. Screening pairs with $|r| > 0.7$ removes the 0--14 and 65+ shares (Appendix a); we then fit every subset of the remaining variables and choose the model with the highest adjusted $R^2$, checking AIC and BIC as secondary criteria. For country-years $i = 1, \dots, `r nrow(q1)`$ the final model is
+
+$$
+\log Y_i = \beta_0 + \beta_1 \text{Social}_i + \beta_2 \text{HLE}_i + \beta_3 \text{Freedom}_i + \beta_4 \text{Corruption}_i + \beta_5 \text{Dystopia}_i + \beta_6 \text{Age}_{15\text{--}64,i} + \beta_7 \text{Pop}_i + \varepsilon_i .
+$$
+
+- *Predictors.* Social, HLE, Freedom and Corruption are the WHR factor contributions; Dystopia is the Dystopia + residual term; Age$_{15\text{--}64}$ is the percentage aged 15--64; Pop is the population count. Generosity is not selected.
+- *Excluded terms.* No interactions or polynomial terms. AI adoption is tested separately on the 2025 cross-section (Research Question).
+
+The OLS fit of this model:
+
+```{=latex}
+\begingroup\scriptsize\par\noindent\begin{minipage}{\linewidth}
+```
+```{r q1-summary}
+print_q1 <- function(m) {
+  cs <- coef(summary(m)); s <- summary(m)
+  out <- data.frame(
+    Estimate = formatC(cs[, 1], format = "e", digits = 3),
+    "Std. Error" = formatC(cs[, 2], format = "e", digits = 3),
+    "t value" = formatC(cs[, 3], format = "f", digits = 2),
+    "Pr(>|t|)" = ifelse(cs[, 4] < 1e-4, "<0.0001", f4(cs[, 4])),
+    check.names = FALSE, row.names = rownames(cs))
+  cat("Coefficients:\n"); print(out, right = TRUE)
+  fs <- s$fstatistic
+  cat(sprintf("\nResidual standard error: %.3f on %d degrees of freedom\n",
+              s$sigma, df.residual(m)))
+  cat(sprintf("Multiple R-squared: %.4f,   Adjusted R-squared: %.4f\n",
+              s$r.squared, s$adj.r.squared))
+  cat(sprintf("F-statistic: %.1f on %d and %d DF,  p-value: %s\n", fs[1],
+              fs[2], fs[3], {pp <- pf(fs[1], fs[2], fs[3], lower.tail = FALSE); if (pp < 2.2e-16) "< 2.2e-16" else format.pval(pp, digits = 3)}))
+}
+print_q1(m1)
+```
+```{=latex}
+\end{minipage}\par\endgroup
+```
+
+## Question 2: Do the associations differ between developed and developing economies?
+
+A factor may relate to GDP per capita differently in developed and developing economies. To test this, we let every factor have its own slope in each group and ask whether the two slopes differ. The error variance differs by group: the least-squares residual SD is 0.29 for developing and 0.14 for developed economies (Levene, p < 0.001; Appendix b). We therefore fit by WLS with $w_i = 1/\hat s_i^2$, where $\hat s_i$ is the mean of $|e_i|$ from the least-squares fit within $i$'s group. Let $D_i = 1$ for the ten developed economies and $D_i = 0$ for the ten developing ones. For country-years $i = 1, \dots, 140$ (20 countries, 2019--2025), the final model is
+
+$$
+\log Y_i = \beta_0 + \gamma_0 D_i + \sum_{k=1}^{8} \left(\beta_k + \gamma_k D_i\right) x_{ik} + \varepsilon_i .
+$$
+
+- *Factors $x_k$.* Three age terms (centred 65+ share, its square and centred 15--64 share; the 0--14 share is the baseline) and the five WHR factors (social support, HLE, freedom, generosity and perceived corruption), each standardised within year.
+- *Group effects.* $\gamma_0$ is the gap in level. $\gamma_k$ is how much stronger ($>0$) or weaker ($<0$) the association of factor $k$ with log GDP per capita is in developed than in developing economies, other factors fixed; $\beta_k$ is the developing-economy slope.
+- *Excluded terms.* No year effects or other interactions. AI adoption is tested separately on the 2025 cross-section (Research Question).
+
+The WLS fit of this model; in the output, `dev` is $D_i$, `a65`, `a65sq` and `a1564` are the age terms, and `dev:` rows are the $\gamma_k$:
+
+```{=latex}
+\begingroup\scriptsize\par\noindent\begin{minipage}{\linewidth}
+```
+```
+                                     Coefficients:
+                                                         Estimate  Std. Error  t value  Pr(>|t|)
+                                     (Intercept)           9.6693      0.2009    48.12   <0.0001
+                                     a65                   0.0455      0.0548     0.83    0.4079
+                                     a65sq                -0.0145      0.0088    -1.65    0.1011
+                                     a1564                -0.0308      0.0327    -0.94    0.3478
+                                     social_z              0.2316      0.0545     4.25   <0.0001
+                                     hle_z                 0.0095      0.0833     0.11    0.9096
+                                     freedom_z            -0.1775      0.0639    -2.78    0.0063
+                                     generosity_z         -0.0068      0.0516    -0.13    0.8950
+                                     corruption_z          0.0169      0.1545     0.11    0.9131
+                                     dev                   1.2456      0.2442     5.10   <0.0001
+                                     dev:a65              -0.0506      0.0593    -0.85    0.3955
+                                     dev:a65sq             0.0162      0.0089     1.83    0.0699
+                                     dev:a1564             0.0734      0.0359     2.04    0.0433
+                                     dev:social_z          0.0327      0.1048     0.31    0.7554
+                                     dev:hle_z            -0.5372      0.1234    -4.35   <0.0001
+                                     dev:freedom_z         0.1704      0.0853     2.00    0.0479
+                                     dev:generosity_z      0.0068      0.0748     0.09    0.9281
+                                     dev:corruption_z      0.1189      0.1631     0.73    0.4672
+
+                                     Residual standard error: 1.434 on 122 degrees of freedom
+                                     Multiple R-squared: 0.9700,   Adjusted R-squared: 0.9658
+                                     F-statistic: 231.9 on 17 and 122 DF,  p-value: < 2.2e-16
+```
+```{=latex}
+\end{minipage}\par\endgroup
+```
+
+## Question 3: Healthy life expectancy, AI adoption, and age structure
+
+Healthy life expectancy rises with the share of people aged 65+, so its link to GDP per capita may only reflect age structure. To test this, we model log GDP per capita with the age shares and then add HLE, asking whether HLE explains anything the age shares do not. The error variance grows with the 15--64 share, so we fit by WLS with $w_i = 1/\hat s_i^2$, where $\hat s_i$ is the fitted value from regressing $|e_i|$ on the 15--64 share and its square (Appendix b). For country-years $i = 1, \dots, `r Q(n)`$, the final model is
+
+$$
+\log Y_i = \beta_0 + \beta_1 t_{i1} + \beta_2 t_{i1}^2 + \beta_3 t_{i2} + \beta_4\,\text{HLE}_{i} + \varepsilon_{i}.
+$$
+
+- *Age structure.* $t_{i1} = x_{i1} - \bar x_1$ and $t_{i2} = x_{i2} - \bar x_2$ are the centred shares aged 65+ and 15--64; the 0--14 share is the baseline. The 65+ share enters as a quadratic: predicted log GDP per capita rises with it up to about `r Q(round(vertex, 1))`%, then falls.
+- *HLE.* $\text{HLE}_i = (h_i - \bar h_y)/s_y$, the z-score of healthy life expectancy within year $y$.
+- *Excluded terms.* No interactions or year effects. AI adoption is tested separately on the 2025 cross-section (Research Question).
+
+The WLS fit of this model:
+
+```{=latex}
+\begingroup\scriptsize\par\noindent\begin{minipage}{\linewidth}
+```
+```{r q3-summary}
+out <- capture.output(print(summary(q3$fit), signif.stars = FALSE))
+cat(out[grep("^Coefficients", out):length(out)], sep = "\n")
+```
+```{=latex}
+\end{minipage}\par\endgroup
+```
+
+# Research Question
+
+## Question 1: Which factors are associated with GDP, and which matter most?
+
+At $\alpha = 0.05$, we test each predictor $X_j$ in the final model by the $t$-test:
+$$
+H_0: \beta_j = 0 \quad \text{vs.} \quad H_a: \beta_j \neq 0, \qquad t^* = \frac{\hat\beta_j}{s\{\hat\beta_j\}} .
+$$
+We then rank the predictors by the standardised coefficient $\beta_j^* = \hat\beta_j\, SD(X_j)/SD(Y)$ (Table \ref{tab:q1}).
+
+```{r q1-table, results="asis"}
+rows <- c(corruption = "Perceptions of corruption", social = "Social support",
+          hle = "Healthy life expectancy", H1 = "AI adoption (H1 2025)",
+          dystopia = "Dystopia + residual",
+          freedom = "Freedom to make life choices", population = "Population",
+          age15_64 = "Share aged 15--64", generosity = "Generosity")
+p_cell <- function(m, v) {
+  p <- coef(summary(m))[, 4]
+  if (!v %in% names(p)) "--" else if (p[v] < 0.001) "$<$0.001" else f3(p[v])
+}
+s_cell <- function(s, v) if (!v %in% names(s)) "--" else mn(s3(s[v]))
+body <- vapply(names(rows), function(v) paste(
+  rows[v], p_cell(m1, v), s_cell(std1, v), p_cell(m2, v), s_cell(std2, v),
+  sep = " & "), "")
+cat("\\begin{table}[H]\n\\centering\n",
+    "\\caption{Question 1: $p$-values of the selected models and standardised ",
+    "coefficients. ``--'' means the variable is not in that model. Standardised ",
+    "coefficients come from refitting all retained variables on standardised ",
+    "data.}\\label{tab:q1}\n\\footnotesize\n",
+    "\\begin{tabular}{lrrrr}\n\\toprule\n",
+    sprintf("& \\multicolumn{2}{c}{Without AI (2019--2025, $n$ = %d)} &", nrow(q1)),
+    "\\multicolumn{2}{c}{With AI (2025 only)} \\\\\n",
+    "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n",
+    "Variable & $p$ & Std. coef. & $p$ & Std. coef. \\\\\n\\midrule\n",
+    paste0(body, " \\\\\n"),
+    "\\bottomrule\n\\end{tabular}\n\\end{table}\n", sep = "")
+```
+
+- **Without AI.** All seven predictors except the 15--64 share are significant at 0.05. Perceptions of corruption has the largest $t$-statistic ($t$ = `r f2(coef(summary(m1))["corruption", 3])`) and the largest standardised coefficient ($\beta^*$ = `r s3(std1["corruption"])`), followed by social support ($\beta^*$ = `r s3(std1["social"])`) and healthy life expectancy ($\beta^*$ = `r s3(std1["hle"])`). Freedom to make life choices has a negative coefficient, conditional on the other factors.
+- **With AI (2025 only).** Social support ($\beta^*$ = `r s3(std2["social"])`) and healthy life expectancy ($\beta^*$ = `r s3(std2["hle"])`) have the largest standardised coefficients. AI adoption has a sizeable one ($\beta^*$ = `r s3(std2["H1"])`) but is not significant ($p$ = `r f3(coef(summary(m2))["H1", 4])`).
+- **Comparability.** The two models use different samples (`r nrow(q1)` country-years against 2025 only), so their AIC and BIC cannot be compared.
+
+**Conclusion.** Perceived corruption, social support and healthy life expectancy are the factors most strongly associated with GDP per capita. In the 2025 cross-section, social support matters most and AI adoption is not significant. These are associations, not causal effects.
+
+\vspace{1.5em}
+
+```{r q1-detail-helpers}
+term_lab <- c("(Intercept)" = "Intercept", social = "Social support",
+              hle = "Healthy life expectancy",
+              freedom = "Freedom to make life choices",
+              corruption = "Perceptions of corruption",
+              dystopia = "Dystopia + residual", age15_64 = "Age 15--64 share",
+              population = "Population", generosity = "Generosity",
+              H1 = "H1 2025 AI diffusion")
+# full-width table: p-value from the selected model, standardised coefficient
+# from the refit on all retained variables; extra terms have no p-value
+detail_table <- function(m, std, extra, extra_suffix) {
+  p <- coef(summary(m))[, 4]
+  sel <- names(p)
+  lines <- c(
+    vapply(sel, function(v) paste(
+      term_lab[v], ifelse(p[v] < 1e-4, "$<$0.0001", f4(p[v])),
+      mn(f4(if (v == "(Intercept)") 0 else std[v])), sep = " & "), ""),
+    vapply(extra, function(v) paste(
+      paste0(term_lab[v], " ", extra_suffix), "--", mn(f4(std[v])),
+      sep = " & "), ""))
+  cat("\\par\\noindent\\begin{minipage}{\\linewidth}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}lrr}\n\\toprule\n",
+      "\\textbf{Term} & \\textbf{p-value} & \\textbf{Std. coefficient} \\\\\n",
+      "\\midrule\n", paste0(lines, " \\\\\n"), "\\bottomrule\n\\end{tabular*}\n\\end{minipage}\\par\n",
+      sep = "")
+}
+r1 <- function(a, b) f3(cor1[a, b])
+r2 <- function(a, b) f3(cor2[a, b])
+```
+
+```{=latex}
+\begingroup\fontsize{9.6}{11.5}\selectfont
+```
+
+The table below reports each term's p-value and standardised coefficient (slope × SD(X)/SD(Y)), so the factors can be compared on one scale.
+
+```{r q1-detail-1, results="asis"}
+detail_table(m1, std1, "generosity", "(additional coefficient)")
+```
+
+```{=latex}
+\vspace{0.5em}{\fontsize{9.2}{11}\selectfont
+```
+Note: Generosity appears only in the source standardized-fit table; no selected-model p-value is reported. Perceived corruption has the largest reported standardized coefficient, followed by social support and healthy life expectancy. The age 15--64 share is not significant at the 0.05 level.
+```{=latex}
+\par}
+```
+
+```{=latex}
+{\fontsize{11.4}{13}\selectfont\bfseries Model with AI diffusion (2025 only)\par}
+```
+
+This model uses the 2025 cross-section only (one row per country), so its fit cannot be compared with the panel model; the correlation screening is in Appendix a. The selected model keeps social support, HLE, the 15--64 share and H1 2025 AI adoption (adjusted R² = `r f3(summary(m2)$adj.r.squared)`).
+
+```{r q1-detail-2, results="asis"}
+detail_table(m2, std2, c("freedom", "generosity", "dystopia"), "(additional)")
+```
+
+```{=latex}
+\vspace{0.5em}{\fontsize{9.2}{11}\selectfont
+```
+Note: The last three terms appear only in the source standardized-fit table. The standardised coefficients in the table show that social support has the strongest conditional association with log GDP per capita ($\beta^*$ = `r s3(std2["social"])`): with HLE, the 15--64 share and AI adoption held fixed, one SD more social support goes with about `r f2(std2["social"])` SD higher log GDP per capita. In raw units (slope `r f2(coef(m2)["social"])`, `r pv(coef(summary(m2))["social", 4])`), 0.1 more WHR points of social support goes with about `r round(100 * (exp(0.1 * coef(m2)["social"]) - 1))`% higher GDP per capita. AI diffusion is positive but not statistically significant.
+```{=latex}
+\par}
+```
+
+```{=latex}
+\par\endgroup
+```
+
+## Question 2: Do the associations differ between developed and developing economies?
+
+At $\alpha = 0.05$, we compare the final model with the model that has common slopes and only a group shift ($D_i$ alone), by the general linear F-test on the weighted fits:
+$$
+H_0: \gamma_1 = \dots = \gamma_8 = 0 \quad \text{vs.} \quad H_a: \text{at least one } \gamma_k \neq 0,
+$$
+$$
+F^* = \frac{SSE(R) - SSE(F)}{df_R - df_F} \div \frac{SSE(F)}{df_F}
+= \frac{383.92 - 250.78}{130 - 122} \div \frac{250.78}{122}
+= 8.10 > F(0.95; 8, 122) = 2.02.
+$$
+**Result.** With p < 0.001 the F-test rejects $H_0$. But it treats the 140 rows as independent, and the checks below show it is far too optimistic.
+
+\begin{table}[H]
+\centering
+\caption{Change in log GDP per capita per +1 SD of the factor (SE), by group, and tests of equality. 65+ share: marginal effect at each group's own mean (1 SD = 7.5 points; 15--64: 4.6 points). Holm: adjusted over 7 tests. Wild: wild cluster bootstrap p.}\label{tab:q2}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Factor & Developing & Developed & Difference & $F^*$ (df) & p & Holm & Wild \\
+\midrule
+65+ share & 1.75 (0.51) & 0.12 (0.11) & $-$1.63 (0.52) & 8.9 (2, 122) & $<$0.001 & 0.002 & 0.149 \\
+15-64 share & $-$0.14 (0.15) & 0.20 (0.07) & 0.34 (0.16) & 4.2 (1, 122) & 0.043 & 0.216 & 0.211 \\
+Social support & 0.23 (0.05) & 0.26 (0.09) & 0.03 (0.10) & 0.1 (1, 122) & 0.755 & 1.000 & 0.786 \\
+Healthy life expectancy & 0.01 (0.08) & $-$0.53 (0.09) & $-$0.54 (0.12) & 18.9 (1, 122) & $<$0.001 & $<$0.001 & 0.121 \\
+Freedom of choice & $-$0.18 (0.06) & $-$0.01 (0.06) & 0.17 (0.09) & 4.0 (1, 122) & 0.048 & 0.216 & 0.515 \\
+Generosity & $-$0.01 (0.05) & 0.00 (0.05) & 0.01 (0.07) & 0.0 (1, 122) & 0.928 & 1.000 & 0.951 \\
+Low perceived corruption & 0.02 (0.15) & 0.14 (0.05) & 0.12 (0.16) & 0.5 (1, 122) & 0.467 & 1.000 & 0.690 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+- **Where the F-tests point.** Only healthy life expectancy (Holm $p$ < 0.001) and the 65+ share (Holm $p$ = 0.002) stay significant after adjusting for the seven tests. In developing economies GDP per capita rises steeply with the 65+ share (1.75 log points per SD) and in developed economies hardly at all (0.12): the age-structure side of the level gap. For HLE the slope is 0.01 (developing) against $-0.53$ (developed); do not read the negative sign as a causal effect of health, since HLE and the 65+ share correlate at 0.82 and Question 3 found HLE adds nothing beyond age structure.
+- **A difference in level.** $\hat\gamma_0$ = 1.25 ($t$ = 5.10): at the same factor values, developed economies have about 3.5 times the GDP per capita ($F^*$ = 69.6 on 1 and 130 df; wild cluster p = 0.006). Unlike the slopes, this survives the checks.
+- **Reliability.** The rows are 20 countries seen seven times, and 48% of the weighted residual sum of squares lies between countries. Resampling whole countries within group (2,000 times) gives SDs for the differences 3 to 5 times the model SEs, and every 95% interval covers 0 (Figure \ref{fig:q2-main}). A restricted wild cluster bootstrap (the null model's residuals times a random $\pm 1$ per country, 5,000 draws) gives p = 0.43 for $H_0$; its 95% critical value for $F^*$ is 16.6, not 2.02. For single factors its p-values are 0.12 (HLE), 0.15 (65+ share) and at least 0.21 for the rest (Table \ref{tab:q2}).
+- **AI extension** (2025 only, $n$ = 20, same weights). AI adoption is measured only for 2025, so it cannot enter the 140-row panel; we test it on the 2025 cross-section instead. We add AI adoption (per 10 percentage points) and AI $\times$ group to a model with age structure and the group shift (13 residual df). The AI slope is 0.43 (SE 0.56) for developing and 0.11 (SE 0.13) for developed economies; the difference is $-0.32$ (SE 0.58), $F^*$ = 0.31 on 1 and 13 df, p = 0.590, so there is no evidence that AI adoption relates differently to GDP per capita in the two groups. For 2019 GDP, before generative AI, the placebo difference is $-0.25$ ($t$ = $-0.46$, p = 0.657). With 20 countries this test has little power.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_main.png}
+\caption{Difference between developed and developing economies in the association of each factor with log GDP per capita. Resampling countries makes the intervals several times wider.}\label{fig:q2-main}
+\end{figure}
+
+**Conclusion.** The one group difference that holds up is the level: developed economies sit far higher even at the same factor values. The F-test finds that age structure and HLE relate to GDP per capita differently in the two groups, but with 20 countries these slope differences cannot be separated from country-level noise (wild cluster p = 0.43). So the data give no reliable evidence that the factors' associations differ between groups, although with ten countries per group a real difference could be missed.
+
+## Question 3: Healthy life expectancy, AI adoption, and age structure
+
+At $\alpha = 0.05$, we compare the final model with the model without HLE by the general linear F-test on the weighted fits:
+$$
+H_0: \beta_4 = 0 \quad \text{vs.} \quad H_a: \beta_4 \neq 0,
+$$
+$$
+F^* = \frac{SSE(R) - SSE(F)}{df_R - df_F} \div \frac{SSE(F)}{df_F}
+= \frac{`r Q(f2(ft$RSS[1]))` - `r Q(f2(ft$RSS[2]))`}{`r Q(ft$Res.Df[1])` - `r Q(ft$Res.Df[2])`} \div \frac{`r Q(f2(ft$RSS[2]))`}{`r Q(ft$Res.Df[2])`}
+= `r Q(f2(F_h))` < F(0.95; 1, `r Q(df.residual(fit))`) = `r Q(f2(qf(0.95, 1, df.residual(fit))))`.
+$$
+**Result.** With `r Q(pv(p_h))`, we fail to reject $H_0$: there is no evidence that HLE explains GDP per capita beyond age structure.
+
+- **Collinearity.** HLE and the 65+ share rise together ($r$ = `r Q(f2(cor_x[4, 1]))`, Figure \ref{fig:q3-app}a). SSR(HLE) = `r Q(f2(ss_hle_first["hle_z", "Sum Sq"]))` alone, but SSR(HLE | age) = `r Q(f2(ssr_h))`, and $\hat\beta_4$ falls from `r Q(f3(b_alone))` to `r Q(um(f3(b_h)))`.
+- **Robustness.** No check gives a positive, significant $\hat\beta_4$: without Singapore, `r Q(ett(s_nosgp))`; country bootstrap 95% CI (`r Q(um(f2(boot_ci[1])))`, `r Q(f2(boot_ci[2]))`); `r Q(length(ids))` country means, `r Q(ett(s_means))`; weights from $|e_i|$ on the 15--64 share and the fitted values, `r Q(ett(s_alt_b))`.
+
+**AI extension** (2025 only, $n$ = `r Q(n25)`, same weights). AI adoption is measured only for 2025, so we test it on the 2025 cross-section. At $\alpha = 0.05$, we add $\beta_{\text{AI}}\,\text{AI}_i$ (AI adoption per 10 percentage points) to the final model and test it by the $t$-test:
+$$
+H_0: \beta_{\text{AI}} = 0 \quad \text{vs.} \quad H_a: \beta_{\text{AI}} \neq 0, \qquad t^* = \frac{\hat\beta_{\text{AI}}}{s\{\hat\beta_{\text{AI}}\}} .
+$$
+
+```{=latex}
+\begingroup\scriptsize\par\noindent\begin{minipage}{\linewidth}
+```
+```{r q3-ai}
+printCoefmat(coef(summary(q3$fit_ai))[c("hle_z", "ai10"), ],
+             signif.stars = FALSE)
+```
+```{=latex}
+\end{minipage}\par\endgroup
+```
+
+**Result.** With p = `r Q(f3(coef(summary(fit_ai))["ai10", 4]))` for `ai10`, we fail to reject $H_0$: there is no evidence that AI adoption explains GDP per capita beyond age structure and HLE. The same model for 2019 GDP, before generative AI, gives $\hat\beta_{\text{AI}}$ = `r Q(ett(unlist(plc19[c("b", "lo", "t", "p")])))`.
+
+**Conclusion.** Age structure explains most of the variation in GDP per capita, and HLE and AI adoption add nothing beyond it in these data (the AI test rests on only `r Q(n25)` countries). The sign of $\hat\beta_4$ depends on how the weights are estimated, but no choice makes it positive and significant.
+
+# Conclusion
+
+Across these 20 economies, age structure explains most of the differences in GDP per capita, and generative-AI adoption, the new element of this project, adds nothing once the established factors are held fixed.
+
+- **Perceived corruption, social support and HLE matter most:** standardised coefficients 0.54, 0.45 and 0.25.
+- **Developed economies are richer at the same factor values:** about 3.5 times the GDP per capita, but the slopes do not differ reliably ($p$ = 0.43).
+- **Age structure explains most of the variation:** adjusted $R^2$ = 0.93; HLE adds nothing beyond it ($p$ = 0.40), as it tracks the 65+ share.
+- **AI adoption is not linked to GDP per capita:** $p$ = 0.23 and 0.64, and no group difference ($p$ = 0.59); with one year of data, this test has little power.
+- **Limitations:** we observe only 20 countries, so the tests have limited power, and the results show associations rather than causal effects.
+- **Next step:** once more years of AI data are published, we can follow each country over time and test whether countries that adopt AI faster go on to grow faster. Adding more countries would also give the group comparison more power.
+
+# Appendix
+
+## a. Model Selection
+
+All three questions model log GDP per capita. For the unweighted Question 3 model, the Box-Cox procedure gives $\hat\lambda$ = `r Q(um(f2(lam)))` with 95% interval [`r Q(um(f2(lam_ci[1])))`, `r Q(f2(lam_ci[2]))`]; the interval contains 0, which corresponds to the log transformation.
+
+### Question 1: Which factors are associated with GDP, and which matter most?
+
+**i. Collinearity.** We check pairwise correlations and drop variables until no pair with $|r| > 0.7$ remains. Without AI, the 0--14 share correlates `r um(r1("age0_14", "age65"))` with the 65+ share and `r um(r1("age0_14", "hle"))` with HLE, so we drop the 0--14 and 65+ shares. In the 2025 data the pairs with $|r| > 0.7$ are H1 and H2 AI diffusion (`r r2("H1", "H2")`), corruption with H1 and H2 AI diffusion (`r r2("corruption", "H1")`, `r r2("corruption", "H2")`), the 0--14 and 65+ shares (`r um(r2("age0_14", "age65"))`), the 65+ share and HLE (`r r2("age65", "hle")`), the 0--14 share and HLE (`r um(r2("age0_14", "hle"))`) and social support and population (`r um(r2("social", "population"))`); we drop corruption, population, the 65+ and 0--14 shares and H2 AI diffusion.
+
+**ii. Subset selection.** We fit every subset of the remaining variables on the same sample and rank the models by adjusted $R^2$. Without AI the best model has `r length(coef(m1)) - 1` predictors (adjusted $R^2$ = `r f3(summary(m1)$adj.r.squared)`, AIC = `r f1(AIC(m1))`, BIC = `r f1(BIC(m1))`). With AI it has `r length(coef(m2)) - 1` predictors: social support, HLE, the 15--64 share and H1 2025 AI diffusion (adjusted $R^2$ = `r f3(summary(m2)$adj.r.squared)`, AIC = `r f1(AIC(m2))`, BIC = `r f1(BIC(m2))`).
+
+### Question 2: Do the associations differ between developed and developing economies?
+
+**i. Interactions.** All eight slopes are free in both groups because each is under test (Table \ref{tab:q2-select}). A group shift lowers the leave-one-country-out MSPR from 14.73 to 9.37, and group $\times$ age terms lower it to 7.45. Group $\times$ WHR terms instead of the age terms give 12.61, and all eight interactions give 9.99, so the WHR interactions improve the fit to these countries but not the prediction for a new one. BIC is nearly tied between the final model and the group $\times$ age model (42.2 against 43.2); BIC and AIC both treat the 140 rows as independent.
+
+**ii. Year indicators.** They are significant (p = 0.001) and lower MSPR to 7.91, but with them the slope test gives $F^*$ = 10.2, so the group comparison is unchanged. We leave them out for parsimony and comparability with Question 3.
+
+**iii. Collinearity.** The group indicator correlates 0.86 with the 65+ share, so 11 of the 17 predictors have VIF above 10 (largest 450, for group $\times$ 65+ squared; 11.5 without interactions). We therefore judge the interactions by F-tests and bootstrap, not single $t$ values.
+
+\begin{table}[H]
+\centering
+\caption{Question 2: candidate models (WLS; MSPR is weighted, leave-one-country-out).}\label{tab:q2-select}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Model & p & AIC & BIC & MSE & MSPR \\
+\midrule
+Common slopes, no group & 9 & 87.9 & 117.3 & 4.499 & 14.734 \\
++ group intercept shift & 10 & 29.9 & 62.2 & 2.953 & 9.366 \\
++ group $\times$ age terms & 13 & 2.0 & 43.2 & 2.373 & 7.454 \\
++ group $\times$ WHR factors & 15 & 2.4 & 49.5 & 2.350 & 12.610 \\
+All interactions (final) & 18 & $-$13.7 & 42.2 & 2.056 & 9.989 \\
+Final + year indicators & 24 & $-$28.3 & 45.3 & 1.789 & 7.909 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+### Question 3: Healthy life expectancy, AI adoption, and age structure
+
+**i. Candidate terms.** Year indicators add nothing once HLE is standardised within year (`r Q(pv(ft_year$"Pr(>F)"[2]))`). The weighted Type I sums of squares keep the squared 65+ term (`r Q(pv(deg_t1$"Pr(>F)"[2]))`) but not a cubic (`r Q(pv(deg_t1$"Pr(>F)"[3]))`).
+
+**ii. Selection rule.** With only `r Q(length(ids))` countries, we keep a term only if it lowers the weighted leave-one-country-out MSPR (Table \ref{tab:q3-select}); BIC agrees, while AIC treats the `r Q(n)` rows as independent. We keep the 15--64 share because the two shares together describe age structure (dropping it gives MSPR `r Q(f3(mspr_no1564))`), and HLE because it is under test.
+
+**iii. Collinearity.** Centring the age shares before squaring keeps every VIF below 10 (largest `r Q(f2(max(vif_c)))`).
+
+```{r q3-select, results="asis"}
+q3_sel <- with(q3, {
+  sp <- list(
+    "Linear age terms" = log_gdppc ~ age65plus_c + age15to64_c,
+    "+ age65+$^2$ (chosen)" = f_red,
+    "+ age65+$^2$ + age65+$^3$" = update(f_red, . ~ . + I(age65plus_c^3)),
+    "Chosen + HLE (final)" = f_full,
+    "Final + HLE $\\times$ age65+" =
+      update(f_full, . ~ . + age65plus_c:hle_z),
+    "Final + year indicators" = update(f_full, . ~ . + year))
+  do.call(rbind, lapply(names(sp), function(nm) {
+    m <- lm(sp[[nm]], d, weights = w)
+    data.frame(Model = nm, AIC = AIC(m), BIC = BIC(m), MSE = mse(m),
+               MSPR = loco(sp[[nm]]))
+  }))
+})
+cat("\\begin{table}[H]\n\\centering\n",
+    "\\caption{Question 3: candidate models (WLS; MSPR is weighted, ",
+    "leave-one-country-out).}\\label{tab:q3-select}\n\\footnotesize\n",
+    knitr::kable(q3_sel, format = "latex", booktabs = TRUE, escape = FALSE,
+                 digits = c(0, 1, 1, 3, 3), align = "lrrrr", linesep = ""),
+    "\n\\end{table}\n", sep = "")
+```
+
+## b. Diagnostics and Model Validation
+
+### Question 1: Which factors are associated with GDP, and which matter most?
+
+```{r q1-diag, fig.width=5.2, fig.height=3.4, out.width="48%", fig.ncol=2, fig.subcap=c(paste0("Without AI ($n$ = ", nrow(q1), ")"), "With AI (2025 only)"), fig.cap="Question 1: normal Q-Q plots and residuals vs fitted values of the two OLS models."}
+q1_plots <- function(m) {
+  par(mfrow = c(1, 2))
+  qqnorm(residuals(m))
+  qqline(residuals(m), col = "red")
+  plot(fitted(m), resid(m), xlab = "Fitted values", ylab = "Residuals",
+       main = "Residuals vs Fitted")
+  abline(h = 0, lty = 2, col = "grey50")
+}
+q1_plots(m1)
+q1_plots(m2)
+```
+
+**i. Diagnostic plots.** In the model without AI the Q-Q plot departs from the line in both tails (Shapiro-Wilk p = 0.044), a mild departure for $n$ = 126, and the residuals show no curve against the fitted values; their spread is similar for low and high fitted values (Levene p = 0.282; Figure \ref{fig:q1-diag}a). In the model with AI the points follow the line and show no pattern (Figure \ref{fig:q1-diag}b), but with 2025 data only there are few points to judge from. The 126 rows are seven years of the same 18 countries, so the errors are probably correlated within country and the $t$-test $p$-values are optimistic (see Questions 2 and 3).
+
+**ii. MSPR vs MSE.** Leaving out one country at a time, MSPR = 0.489 is about 1.5 times MSE = 0.333 for the model without AI, so in-sample fit overstates accuracy for a new country.
+
+**iii. Influential observations.** No Cook's distance exceeds $F(0.5; 8, 118)$ = 0.92 (largest 0.066, Nigeria 2024). DFFITS flags 9 country-years; without them the estimates change little (social support 2.12 to 2.18, corruption 5.09 to 4.79). No remedial measure is needed.
+
+### Question 2: Do the associations differ between developed and developing economies?
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_diag.png}
+\caption{Residual diagnostics, final WLS model (studentized deleted residuals; orange = developing, blue = developed).}\label{fig:q2-diag}
+\end{figure}
+
+**i. Diagnostic plots.** Under least squares the spread differs by group (p < 0.001) and across 15--64 quartiles (p = 0.023). After weighting, Levene's test no longer rejects across 15--64 quartiles (p = 0.559) (group spreads are equal by construction), and the residuals show no curve against the fitted values (Figure \ref{fig:q2-diag}a). The Q-Q plot follows the line (Shapiro-Wilk p = 0.056; Figure \ref{fig:q2-diag}b). Independence fails: 48% of the weighted residual sum of squares is between countries, and the spread still differs by country (p = 0.003; Mexico has the largest residuals; Figure \ref{fig:q2-diag}c), so the conclusions rest on the country bootstrap.
+
+**ii. MSPR vs MSE.** MSPR = 9.989 is about 4.9 times MSE = 2.056, so in-sample fit overstates accuracy for a new country; the group-shift-only model has a lower MSPR (9.366).
+
+**iii. Influential observations.** No Cook's distance exceeds $F(0.5; 18, 122)$ = 0.97 (largest 0.079). DFFITS flags 10 country-years (GBR, KOR, NGA, SGP, VNM); without them $F^*$ = 14.8, and without Mexico $F^*$ = 12.8. No single observation drives the result, and no remedial measure beyond the country bootstrap is needed.
+
+### Question 3: Healthy life expectancy, AI adoption, and age structure
+
+```{r q3-app, fig.width=2.4, fig.height=1.3, out.width="32%", fig.ncol=3, fig.subcap=c("HLE vs 65+ share", "OLS, vs 15--64 share", "WLS, vs 15--64 share", "WLS, vs fitted", "WLS, normal Q-Q", "WLS, by country"), fig.cap="Question 3: collinearity and residual diagnostics (studentized deleted residuals)."}
+dd <- with(q3, data.frame(fitted = fitted(fit), r = rstudent(fit),
+                          r_ols = rstudent(ols), x = d$age1564,
+                          a65 = d$age65, hle = d$hle_z,
+                          country = d$country))
+qq <- qqnorm(dd$r, plot.it = FALSE)
+ord <- names(sort(tapply(dd$r, dd$country, mean)))
+h0 <- geom_hline(yintercept = 0, colour = INK2, linewidth = 0.3)
+pt <- geom_point(colour = BLUE, size = 0.6)
+print(ggplot(dd, aes(a65, hle)) + pt +
+  labs(x = "Share aged 65+ (%)", y = "HLE (z)") + theme_q3)
+print(ggplot(dd, aes(x, r_ols)) + h0 + pt +
+  labs(x = "Share aged 15-64 (%)", y = "Deleted resid.") + theme_q3)
+print(ggplot(dd, aes(x, r)) + h0 + pt +
+  labs(x = "Share aged 15-64 (%)", y = "Deleted resid.") + theme_q3)
+print(ggplot(dd, aes(fitted, r)) + h0 + pt +
+  labs(x = "Fitted", y = "Deleted resid.") + theme_q3)
+print(ggplot(data.frame(x = qq$x, y = qq$y), aes(x, y)) +
+  geom_abline(intercept = 0, slope = 1, colour = INK2, linewidth = 0.4) +
+  pt + labs(x = "Normal quantile", y = "Deleted resid.") + theme_q3)
+print(ggplot(dd, aes(factor(country, levels = ord), r)) + h0 + pt +
+  labs(x = NULL, y = "Deleted resid.") + theme_q3 +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 4)))
+```
+
+**i. Diagnostic plots.** Under OLS the residuals fan out as the 15--64 share rises (Figure \ref{fig:q3-app}b), and Levene's test rejects equal variance across fitted-value halves (`r Q(pv(lev_ols["fitted", "p"]))`) and 15--64 quartiles (`r Q(pv(lev_ols["age1564", "p"]))`). We regress $|e_i|$ on the 15--64 share and its square to get $\hat s_i$ and set $w_i = 1/\hat s_i^2$. After weighting, Levene's test no longer rejects (`r Q(pv(lev_wls["fitted", "p"]))`, `r Q(pv(lev_wls["age1564", "p"]))`; Figure \ref{fig:q3-app}c). The weighted residuals show no curve (Figure \ref{fig:q3-app}d). The Q-Q plot departs in the tails (Shapiro-Wilk `r Q(pv(sw$p.value))`; Figure \ref{fig:q3-app}e), a mild departure for $n$ = `r Q(n)`. The errors are not independent: in `r Q(n_same)` of `r Q(length(ids))` countries all seven residuals share a sign (Figure \ref{fig:q3-app}f), so we also rely on the country bootstrap and country means.
+
+**ii. MSPR vs MSE.** Leaving out one country at a time, with squared errors weighted by $w_i$, MSPR = `r Q(f3(mspr_full))` is about `r Q(f1(mspr_full/mse(fit)))` times MSE = `r Q(f3(mse(fit)))`, so in-sample fit overstates accuracy for a new country. AI raises the 2025 leave-one-out MSPR from `r Q(f3(mean(sq_h)))` to `r Q(f3(mean(sq_ai)))`.
+
+**iii. Influential observations.** No Cook's distance exceeds $F(0.5; p, n-p)$ = `r Q(f2(cut_cook))` (largest `r Q(f3(max(cooks.distance(fit))))`). Without the `r Q(sum(fl_any))` country-years flagged by DFFITS or DFBETAS, $\hat\beta_4$ = `r Q(ett(s_noinf))`; leaving out one country at a time gives `r Q(um(f3(min(drop1$b))))` (`r Q(drop1$country[which.min(drop1$b)])`) to `r Q(f3(max(drop1$b)))` (`r Q(drop1$country[which.max(drop1$b)])`). No remedial measure is needed.
+
+# References
+
+```{=latex}
+\begingroup\small
+\setlength{\parindent}{-12.5pt}\setlength{\leftskip}{12.5pt}\setlength{\parskip}{0.3em}
+
+International Monetary Fund. (2026). \emph{World Economic Outlook database: Groups and aggregates information}. \url{https://www.imf.org/en/Publications/WEO}
+
+Microsoft AI Economy Institute. (2026). \emph{AI Diffusion Report: Q2 2026 update} [Data set]. GitHub. \url{https://github.com/microsoft/ai-diffusion-report}
+
+World Bank. (2026). \emph{World Development Indicators}: GDP (current US\$, NY.GDP.MKTP.CD), population (SP.POP.TOTL) and population ages 0--14, 15--64 and 65+ (\% of total; SP.POP.0014.TO.ZS, SP.POP.1564.TO.ZS, SP.POP.65UP.TO.ZS) [Data set]. Retrieved November 22, 2026, from \url{https://data.worldbank.org}
+
+World Happiness Report. (2026). \emph{World Happiness Report 2026: Data for Figure 2.1} [Data set]. Wellbeing Research Centre, University of Oxford. \url{https://worldhappiness.report}
+
+\par\endgroup
+```
