@@ -1,0 +1,162 @@
+---
+documentclass: article
+fontsize: 10pt
+geometry: margin=0.9in
+format:
+  pdf:
+    number-sections: false
+    fig-pos: "H"
+header-includes:
+  - \usepackage{graphicx}
+  - \usepackage{float}
+  - \usepackage{booktabs}
+  - \usepackage{titlesec}
+  - \titleformat{\paragraph}[hang]{\normalfont\normalsize\bfseries}{}{0pt}{}
+  - \titlespacing*{\paragraph}{0pt}{1.0ex}{0.4ex}
+  - \titlespacing*{\section}{0pt}{1.2ex}{0.8ex}
+  - \setlength{\parskip}{0.35em}
+  - \setlength{\parindent}{0pt}
+  - \floatplacement{figure}{!htbp}
+  - \floatplacement{table}{!htbp}
+  - \pagestyle{empty}
+---
+
+\begin{center}
+{\large\bfseries What Moves GDP? Modeling Economic Output with Multiple Linear Regression}\\[2pt]
+{\small Chengyu Sun (cs4765), Fengyi Wang (fw2465), Wen Sheng (ws2840) --- Question 2 write-up, 2026-12-20}
+\end{center}
+
+## Statistical Model
+
+### Question 2: Do the associations differ between developed and developing economies?
+
+The error variance differs by group: the least-squares residual SD is 0.29 for developing and 0.14 for developed economies (Levene, p < 0.001; Appendix b). We therefore fit by weighted least squares (WLS) with weights $w_i = 1/\hat s_i^2$, where $\hat s_i$ is the group mean of $|e_i|$ from the least-squares fit. Let $D_i = 1$ for the ten developed economies of the proposal (IMF classification) and $D_i = 0$ for the ten developing ones. For country-years $i = 1, \dots, 140$ (20 countries, 2019--2025), the final model is
+
+$$
+\log Y_i = \beta_0 + \gamma_0 D_i + \sum_{k=1}^{8} \left(\beta_k + \gamma_k D_i\right) x_{ik} + \varepsilon_i .
+$$
+
+- *log Y.* $Y_i$ = `gdp_usd`$_i$ / `population`$_i$ is GDP per capita, logged as in Question 3.
+- *Factors $x_k$.* The three age terms (centred 65+ share, its square, centred 15--64 share; the 0--14 share is the baseline) and the five WHR factors (social support, healthy life expectancy, freedom, generosity, perceived corruption), each standardised within year as HLE was in Question 3.
+- *Group effects.* $\gamma_0$ is the gap in level. $\gamma_k$ is how much stronger ($>0$) or weaker ($<0$) the association of factor $k$ with log GDP per capita is in developed than in developing economies, other factors fixed; $\beta_k$ is the developing-economy slope.
+- *No other terms:* no year effects or other interactions (Appendix a). AI adoption exists only for 2025 and is added separately below.
+
+```{=latex}
+\begingroup\scriptsize
+```
+```
+Coefficients:
+                    Estimate  Std. Error  t value  Pr(>|t|)
+(Intercept)           9.6693      0.2009    48.12   <0.0001
+a65                   0.0455      0.0548     0.83    0.4079
+a65sq                -0.0145      0.0088    -1.65    0.1011
+a1564                -0.0308      0.0327    -0.94    0.3478
+social_z              0.2316      0.0545     4.25   <0.0001
+hle_z                 0.0095      0.0833     0.11    0.9096
+freedom_z            -0.1775      0.0639    -2.78    0.0063
+generosity_z         -0.0068      0.0516    -0.13    0.8950
+corruption_z          0.0169      0.1545     0.11    0.9131
+dev                   1.2456      0.2442     5.10   <0.0001
+dev:a65              -0.0506      0.0593    -0.85    0.3955
+dev:a65sq             0.0162      0.0089     1.83    0.0699
+dev:a1564             0.0734      0.0359     2.04    0.0433
+dev:social_z          0.0327      0.1048     0.31    0.7554
+dev:hle_z            -0.5372      0.1234    -4.35   <0.0001
+dev:freedom_z         0.1704      0.0853     2.00    0.0479
+dev:generosity_z      0.0068      0.0748     0.09    0.9281
+dev:corruption_z      0.1189      0.1631     0.73    0.4672
+
+Residual standard error: 1.434 on 122 degrees of freedom
+Multiple R-squared: 0.9700,   Adjusted R-squared: 0.9658
+F-statistic: 231.9 on 17 and 122 DF,  p-value: < 2.2e-16
+```
+```{=latex}
+\endgroup
+```
+
+## Research Question
+
+### Question 2: Do the associations differ between developed and developing economies?
+
+At $\alpha = 0.05$, we compare the final model with the model that has common slopes and only a group shift ($D_i$ alone), by the general linear F-test on the weighted fits:
+$$
+H_0: \gamma_1 = \dots = \gamma_8 = 0 \quad \text{vs.} \quad H_a: \text{at least one } \gamma_k \neq 0,
+$$
+$$
+F^* = \frac{SSE(R) - SSE(F)}{df_R - df_F} \div \frac{SSE(F)}{df_F}
+= \frac{383.92 - 250.78}{130 - 122} \div \frac{250.78}{122}
+= 8.10 > F(0.95; 8, 122) = 2.02.
+$$
+**Result.** With p < 0.001 the F-test rejects $H_0$. But it treats the 140 rows as independent, and the checks below show it is far too optimistic.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Change in log GDP per capita per +1 SD of the factor (SE), by group, and tests of equality. 65+ share: marginal effect at each group's own mean (1 SD = 7.5 points; 15--64: 4.6 points). Holm: adjusted over 7 tests. Wild: wild cluster bootstrap p.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Factor & Developing & Developed & Difference & $F^*$ (df) & p & Holm & Wild \\
+\midrule
+65+ share & 1.75 (0.51) & 0.12 (0.11) & $-$1.63 (0.52) & 8.9 (2, 122) & $<$0.001 & 0.002 & 0.149 \\
+15-64 share & $-$0.14 (0.15) & 0.20 (0.07) & 0.34 (0.16) & 4.2 (1, 122) & 0.043 & 0.216 & 0.211 \\
+Social support & 0.23 (0.05) & 0.26 (0.09) & 0.03 (0.10) & 0.1 (1, 122) & 0.755 & 1.000 & 0.786 \\
+Healthy life expectancy & 0.01 (0.08) & $-$0.53 (0.09) & $-$0.54 (0.12) & 18.9 (1, 122) & $<$0.001 & $<$0.001 & 0.121 \\
+Freedom of choice & $-$0.18 (0.06) & $-$0.01 (0.06) & 0.17 (0.09) & 4.0 (1, 122) & 0.048 & 0.216 & 0.515 \\
+Generosity & $-$0.01 (0.05) & 0.00 (0.05) & 0.01 (0.07) & 0.0 (1, 122) & 0.928 & 1.000 & 0.951 \\
+Low perceived corruption & 0.02 (0.15) & 0.14 (0.05) & 0.12 (0.16) & 0.5 (1, 122) & 0.467 & 1.000 & 0.690 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+- **Where the F-tests point.** Only healthy life expectancy (Holm $p$ < 0.001) and the 65+ share (Holm $p$ = 0.002) stay significant after adjusting for the seven tests. In developing economies GDP per capita rises steeply with the 65+ share (1.75 log points per SD) and in developed economies hardly at all (0.12): the age-structure side of the level gap. For HLE the slope is 0.01 (developing) against $-0.53$ (developed); do not read the negative sign as a causal effect of health, since HLE and the 65+ share correlate at 0.82 and Question 3 found HLE adds nothing beyond age structure.
+- **A difference in level.** $\hat\gamma_0$ = 1.25 ($t$ = 5.10): at the same factor values, developed economies have about 3.5 times the GDP per capita ($F^*$ = 69.6 on 1 and 130 df; wild cluster p = 0.006). Unlike the slopes, this survives the checks.
+- **Reliability.** The rows are 20 countries seen seven times, and 48% of the weighted residual sum of squares lies between countries. Resampling whole countries within group (2,000 times) gives SDs for the differences 3 to 5 times the model SEs, and every 95% interval covers 0 (Figure 1). A restricted wild cluster bootstrap (the null model's residuals times a random $\pm 1$ per country, 5,000 draws) gives p = 0.43 for $H_0$; its 95% critical value for $F^*$ is 16.6, not 2.02. For single factors its p-values are 0.12 (HLE), 0.15 (65+ share) and at least 0.21 for the rest (Table 1).
+- **AI extension** (2025 only, $n$ = 20, same weights). We add AI adoption (per 10 percentage points) and AI $\times$ group to a model with age structure and the group shift (13 residual df). The AI slope is 0.43 (SE 0.56) for developing and 0.11 (SE 0.13) for developed economies; the difference is $-0.32$ (SE 0.58), $F^*$ = 0.31 on 1 and 13 df, p = 0.590. For 2019 GDP, before generative AI, the difference is $-0.25$ ($t$ = $-0.46$, p = 0.657).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_main.png}
+\caption{Difference between developed and developing economies in the association of each factor with log GDP per capita. Resampling countries makes the intervals several times wider.}
+\end{figure}
+
+**Conclusion.** The one group difference that holds up is the level: developed economies sit far higher even at the same factor values. The F-test finds that age structure and HLE relate to GDP per capita differently in the two groups, but with 20 countries these slope differences cannot be separated from country-level noise (wild cluster p = 0.43). So the data give no reliable evidence that the factors' associations differ between groups, although with ten countries per group a real difference could be missed.
+
+## Appendix
+
+### a. Model Selection
+
+#### Question 2
+
+We log GDP per capita as in Question 3. All eight slopes are free because each is under test (Table 2). A group shift lowers the leave-one-country-out MSPR from 14.73 to 9.366, and group $\times$ age terms lower it to 7.45. Adding the WHR interactions raises it to 12.61 (9.99 for all eight), so they improve the fit to these countries but not the prediction for a new one. BIC is nearly tied between the final model and the group $\times$ age model (42.2 against 43.2), and BIC and AIC treat the 140 rows as independent. Year indicators are significant here (p = 0.001) and lower MSPR to 7.91, but with them the slope test gives $F^*$ = 10.2, so the group comparison is unchanged; we leave them out for parsimony and comparability with Question 3. The group indicator correlates 0.86 with the 65+ share, so 11 of the 17 predictors have VIF above 10 (largest 450, for group $\times$ 65+ squared; 11.5 without interactions). We therefore judge the interactions by F-tests and bootstrap, not single $t$ values.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Question 2: candidate models (WLS; MSPR is weighted, leave-one-country-out).}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & p & AIC & BIC & MSE & MSPR \\
+\midrule
+Common slopes, no group & 9 & 87.9 & 117.3 & 4.499 & 14.734 \\
++ group intercept shift & 10 & 29.9 & 62.2 & 2.953 & 9.366 \\
++ group $\times$ age terms & 13 & 2.0 & 43.2 & 2.373 & 7.454 \\
++ group $\times$ WHR factors & 15 & 2.4 & 49.5 & 2.350 & 12.610 \\
+All interactions (final) & 18 & $-$13.7 & 42.2 & 2.056 & 9.989 \\
+Final + year indicators & 24 & $-$28.3 & 45.3 & 1.789 & 7.909 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+### b. Diagnostics and Model Validation
+
+#### Question 2
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_diag.png}
+\caption{Residual diagnostics, final WLS model (studentized deleted residuals; orange = developing, blue = developed).}
+\end{figure}
+
+**i. Diagnostic plots.** Under least squares the spread differs by group (p < 0.001) and across 15--64 quartiles (p = 0.023). After weighting, Levene's test no longer rejects across 15--64 quartiles (p = 0.559) (group spreads are equal by construction), and the residuals show no curve against the fitted values (a). The Q-Q plot follows the line (Shapiro-Wilk p = 0.056; b). Independence fails: 48% of the weighted residual sum of squares is between countries, and the spread still differs by country (p = 0.003; Mexico has the largest residuals, c), so the conclusions rest on the country bootstrap.
+
+**ii. MSPR vs MSE.** MSPR = 9.989 is about 4.9 times MSE = 2.056, so in-sample fit overstates accuracy for a new country; the group-shift-only model has a lower MSPR (9.366).
+
+**iii. Influential observations.** No Cook's distance exceeds $F(0.5; 18, 122)$ = 0.97 (largest 0.079). DFFITS flags 10 country-years (GBR, KOR, NGA, SGP, VNM); without them $F^*$ = 14.8, and without Mexico $F^*$ = 12.8. No single observation drives the result.
