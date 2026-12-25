@@ -659,16 +659,12 @@ print(ggplot(dd, aes(factor(country, levels = ord), r)) + h0 + pt +
 # References
 
 ```{=latex}
-\begingroup\small
-\setlength{\parindent}{-12.5pt}\setlength{\leftskip}{12.5pt}\setlength{\parskip}{0.3em}
-
-International Monetary Fund. (2026). \emph{World Economic Outlook database: Groups and aggregates information}. \url{https://www.imf.org/en/Publications/WEO}
-
-Microsoft AI Economy Institute. (2026). \emph{AI Diffusion Report: Q2 2026 update} [Data set]. GitHub. \url{https://github.com/microsoft/ai-diffusion-report}
-
-World Bank. (2026). \emph{World Development Indicators}: GDP (current US\$, NY.GDP.MKTP.CD), population (SP.POP.TOTL) and population ages 0--14, 15--64 and 65+ (\% of total; SP.POP.0014.TO.ZS, SP.POP.1564.TO.ZS, SP.POP.65UP.TO.ZS) [Data set]. Retrieved November 22, 2026, from \url{https://data.worldbank.org}
-
-World Happiness Report. (2026). \emph{World Happiness Report 2026: Data for Figure 2.1} [Data set]. Wellbeing Research Centre, University of Oxford. \url{https://worldhappiness.report}
-
-\par\endgroup
+\begingroup\small\raggedright
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.4em}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}}
+\item International Monetary Fund. (2026). \emph{World Economic Outlook database: Groups and aggregates information}. \url{https://www.imf.org/en/Publications/WEO}
+\item Microsoft AI Economy Institute. (2026). \emph{AI Diffusion Report: Q2 2026 update} [Data set]. GitHub. \url{https://github.com/microsoft/ai-diffusion-report}
+\item World Bank. (2026). \emph{World Development Indicators}: GDP (current US\$, NY.GDP.MKTP.CD), population (SP.POP.TOTL) and population ages 0--14, 15--64 and 65+ (\% of total; SP.POP.0014.TO.ZS, SP.POP.1564.TO.ZS, SP.POP.65UP.TO.ZS) [Data set]. Retrieved November 22, 2026, from \url{https://data.worldbank.org}
+\item World Happiness Report. (2026). \emph{World Happiness Report 2026: Data for Figure 2.1} [Data set]. Wellbeing Research Centre, University of Oxford. \url{https://worldhappiness.report}
+\end{list}
+\endgroup
 ```
